@@ -125,6 +125,12 @@ core にも `Pod::Perldoc::ToANSI` があるため、ANSI は不可）。
   - ToFancy では、`-w color:N` を明示すればそれが最優先（`perldoc -o fancy -w color:1 Foo | less -R` で色が出る）。明示がなければ、`NO_COLOR` が設定されている、`TERM` が未設定か `dumb`、STDOUT が端末でない、のどれかで `color => 0` にする。
   - `perldoc -o fancy -d out.txt` は STDOUT が端末のままなので、装飾がファイルに入る。ToTerm も同じ動作なので、0.01 ではこれを許し、POD の BUGS に書く。
 
+## 実装中に決めたこと（最終レビューを受けて）
+
+- **ワイド文字を含まない段落は Pod::Text と同じ位置で折る**: 折り位置は Pod::Text::wrap で計算し、装飾つきの文字列をその位置で Text::ANSI::Fold の `chops(width => [...])` を使って切る（幅は表示幅で渡し、切った結果を検証して、合わなければ Fold での折り返しに戻す）。日本語の禁則処理は、ワイド文字を含む段落にだけ適用する。理由: Fold で一律に折ると、`S<>` や `C<>` の NBSP で折れる、`%hash` や `:formatname` が分かれる、キリル文字の語が途中で切れる、などで、ASCII の POD が Pod::Text より悪くなった（「失敗とみなすこと」に当たる）。コア POD（perlpod、perlop、perldiag、perlfunc、perlunicode、perlsyn、perlre）で、Pod::Text と出力が一致することを確認した。
+- **残っている問題**: 日本語と ASCII が混ざった段落は Fold で折るので、NBSP の後や `%`、`:` の後で折れることがある。Text::ANSI::Fold 側で直すか、こちらで回避するかは未決。
+- podlators の最低バージョンは 4.14（4.14、5.01、6.1.1 でテストが通ることを確認）。
+
 ## 試作で確かめたこと
 
 使い捨ての試作（Pod::Text::Termcap を継承し、`wrap` だけを Text::ANSI::Fold に差し替えたもの）を
