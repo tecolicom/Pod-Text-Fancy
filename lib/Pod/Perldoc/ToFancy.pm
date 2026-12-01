@@ -46,14 +46,14 @@ sub width {
 }
 
 # An explicit theme is always used, unless NO_COLOR is set
-# (no-color.org).  The default theme bold is used only on a terminal.
+# (no-color.org).  The default theme quiet is used only on a terminal.
 sub _theme_to_use {
     my $self = shift;
     return 'none' if defined $ENV{NO_COLOR} and $ENV{NO_COLOR} ne '';
     return $self->{_theme} if defined $self->{_theme};
     return 'none' if !$ENV{TERM} or $ENV{TERM} eq 'dumb';
     return 'none' unless $self->_stdout_is_tty;
-    return 'bold';
+    return 'quiet';
 }
 
 sub _stdout_is_tty { -t STDOUT }
@@ -154,7 +154,7 @@ are a physical limit, so room for them is reserved.
 
 =head2 Decoration
 
-Without C<-w theme>, the default theme C<bold> is used when the
+Without C<-w theme>, the default theme C<quiet> is used when the
 standard output is a terminal and C<TERM> is set and not C<dumb>;
 otherwise the output is not decorated.
 

@@ -50,8 +50,8 @@ our %THEME = (
         file     => q(I),
         verbatim => q(/L03;E),
     },
-    # After the ANSI output of pandoc.
-    pandoc => {
+    # Quiet decoration, by attributes and gray only.
+    quiet => {
         head1    => q(D),
         head2    => q(D),
         head3    => q(I),
@@ -68,13 +68,13 @@ my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap);
 my %LABEL = map { $_ => 1 }
     qw(head1 head2 head3 head4 bold italic code file verbatim link);
 
-# The default theme is bold.  Theme none does not decorate.
+# The default theme is quiet.  Theme none does not decorate.
 sub new {
     my $class = shift;
     my %opt = @_;
     my %fancy = map { $_ => delete $opt{$_} } grep { exists $opt{$_} } keys %FANCY_OPTION;
     $fancy{colormap} //= {};
-    $fancy{theme} //= q(bold);
+    $fancy{theme} //= q(quiet);
     my $theme = $THEME{$fancy{theme}} or croak "Unknown theme: $fancy{theme}";
     for my $label (keys %{$fancy{colormap}}) {
         croak "Unknown color label: $label" unless $LABEL{$label};
@@ -301,13 +301,16 @@ The tag of C<=item> is measured by display width.
 
 =item Decoration
 
-The output is decorated by a theme.  The default theme C<bold> makes
-headings and C<BE<lt>E<gt>> text bold and C<IE<lt>E<gt>> text
-underlined, like L<Pod::Text::Termcap>.  Themes C<light> and C<dark>
-color the text with L<Term::ANSIColor::Concise>, following the colors
-of L<App::mdee>.  Theme C<pandoc> follows the colors of the ANSI output
-of L<pandoc|https://pandoc.org/>.  Theme C<none> does not decorate, and
-the output looks the same as that of Pod::Text except for the above.
+The output is decorated by a theme.  The default theme C<quiet> uses
+no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
+C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
+C<CE<lt>E<gt>> text is on light gray, and links are underlined.
+Theme C<bold> makes headings and C<BE<lt>E<gt>> text bold and
+C<IE<lt>E<gt>> text underlined, like L<Pod::Text::Termcap>.  Themes
+C<light> and C<dark> color the text with
+L<Term::ANSIColor::Concise>, following the colors of L<App::mdee>.
+Theme C<none> does not decorate, and the output looks the same as that
+of Pod::Text except for the above.
 
 =back
 
@@ -318,9 +321,9 @@ With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 
 =over 4
 
-=item B<theme> => C<bold> | C<light> | C<dark> | C<pandoc> | C<none>
+=item B<theme> => C<quiet> | C<bold> | C<light> | C<dark> | C<none>
 
-Theme of decoration.  Default is C<bold>.  An unknown theme is an
+Theme of decoration.  Default is C<quiet>.  An unknown theme is an
 error.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
@@ -332,8 +335,8 @@ is the base color of the theme: C<< <RoyalBlue>=y25 >> for light and
 C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an error.
 Theme C<none> ignores the colormap.
 
-    label      bold   light                dark                 pandoc
-    -----      ----   -----                ----                 ------
+    label      bold   light                dark                 quiet
+    -----      ----   -----                ----                 -----
     head1      D      L25D/${base};E       L00D/${base};E       D
     head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
     head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
@@ -350,7 +353,7 @@ C<link> is the text of C<LE<lt>E<gt>>.
 =item B<quotes>
 
 Same as Pod::Text, but the default is C<none> with themes C<light>,
-C<dark> and C<pandoc>, which color C<CE<lt>E<gt>> text.
+C<dark> and C<quiet>, which color C<CE<lt>E<gt>> text.
 
 =back
 

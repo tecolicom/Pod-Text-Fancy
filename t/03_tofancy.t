@@ -42,12 +42,12 @@ subtest 'theme' => sub {
     local %ENV = %ENV;
     delete $ENV{NO_COLOR};
     $ENV{TERM} = 'xterm-256color';
-    is fresh->fancy_options->{theme}, 'bold', 'bold by default on a terminal';
+    is fresh->fancy_options->{theme}, 'quiet', 'quiet by default on a terminal';
     { local $tty = 0;            is fresh->fancy_options->{theme}, 'none', 'default: none if not a terminal' }
     { local $ENV{TERM} = 'dumb'; is fresh->fancy_options->{theme}, 'none', 'default: none with TERM=dumb' }
     { delete local $ENV{TERM};   is fresh->fancy_options->{theme}, 'none', 'default: none without TERM' }
     { local $ENV{NO_COLOR} = 1;  is fresh->fancy_options->{theme}, 'none', 'default: none with NO_COLOR' }
-    { local $ENV{NO_COLOR} = ''; is fresh->fancy_options->{theme}, 'bold', 'empty NO_COLOR is ignored' }
+    { local $ENV{NO_COLOR} = ''; is fresh->fancy_options->{theme}, 'quiet', 'empty NO_COLOR is ignored' }
     my $f = fresh;
     $f->theme('dark');
     is $f->fancy_options->{theme}, 'dark', 'explicit theme';

@@ -45,22 +45,25 @@ It differs from Pod::Text in the following.
 
 - Decoration
 
-    The output is decorated by a theme.  The default theme `bold` makes
-    headings and `B<>` text bold and `I<>` text
-    underlined, like [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap).  Themes `light` and `dark`
-    color the text with [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors
-    of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Theme `pandoc` follows the colors of the ANSI output
-    of [pandoc](https://pandoc.org/).  Theme `none` does not decorate, and
-    the output looks the same as that of Pod::Text except for the above.
+    The output is decorated by a theme.  The default theme `quiet` uses
+    no color: `=head1`, `=head2` and `B<>` text are bold,
+    `=head3`, `=head4` and `I<>` text are italic,
+    `C<>` text is on light gray, and links are underlined.
+    Theme `bold` makes headings and `B<>` text bold and
+    `I<>` text underlined, like [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap).  Themes
+    `light` and `dark` color the text with
+    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).
+    Theme `none` does not decorate, and the output looks the same as that
+    of Pod::Text except for the above.
 
 # OPTIONS
 
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
 With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w theme:dark`.
 
-- **theme** => `bold` | `light` | `dark` | `pandoc` | `none`
+- **theme** => `quiet` | `bold` | `light` | `dark` | `none`
 
-    Theme of decoration.  Default is `bold`.  An unknown theme is an
+    Theme of decoration.  Default is `quiet`.  An unknown theme is an
     error.
 
 - **colormap** => { _label_ => _spec_, ... }
@@ -72,8 +75,8 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     `<RoyalBlue>=y80` for dark.  An unknown label is an error.
     Theme `none` ignores the colormap.
 
-        label      bold   light                dark                 pandoc
-        -----      ----   -----                ----                 ------
+        label      bold   light                dark                 quiet
+        -----      ----   -----                ----                 -----
         head1      D      L25D/${base};E       L00D/${base};E       D
         head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
         head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
@@ -90,7 +93,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 - **quotes**
 
     Same as Pod::Text, but the default is `none` with themes `light`,
-    `dark` and `pandoc`, which color `C<>` text.
+    `dark` and `quiet`, which color `C<>` text.
 
 # METHODS
 
