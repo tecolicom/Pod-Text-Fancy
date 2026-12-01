@@ -58,7 +58,7 @@ our %THEME = (
         head4    => q(I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(K/W),
+        code     => q(K/L20),
         link     => q(CU),
     },
 );
@@ -340,7 +340,7 @@ Theme C<none> ignores the colormap.
     head4      D      ${base}UD            ${base}UD            I
     bold       D      D                    D                    D
     italic     U      I                    I                    I
-    code              L00/L23              L25/L05              K/W
+    code              L00/L23              L25/L05              K/L20
     file              I                    I
     verbatim          /L24;E               /L03;E
     link                                                        CU
