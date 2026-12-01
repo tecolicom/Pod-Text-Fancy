@@ -75,4 +75,35 @@ subtest 'no characters lost with zero-width and combining characters' => sub {
 };
 
 
+
+subtest 'words in non-Latin scripts are not split' => sub {
+    my $pod = "=encoding utf8\n\n=pod\n\n"
+        . "Переводы кэшируются для каждого файла, поэтому повторный запуск "
+        . "команды ничего не стоит для неизменённого текста. Когда документ "
+        . "редактируется, в API снова отправляются только изменённые абзацы.\n\n"
+        . "Η ελληνική γλώσσα είναι μία από τις αρχαιότερες γλώσσες στον κόσμο "
+        . "και γράφεται με το ελληνικό αλφάβητο εδώ και χιλιετίες.\n\n=cut\n";
+    # Every word in the output must be a word of the source.
+    (my $source = $pod) =~ s/^=.*\n//mg;
+    my %word = map { $_ => 1 } split ' ', $source;
+    for my $w (20 .. 80) {
+        my $out = render_string('Pod::Text::Fancy', { width => $w, theme => 'none' }, $pod);
+        my @split = grep { !$word{$_} } split ' ', $out;
+        is_deeply \@split, [], "width $w" or last;
+    }
+};
+
+# Pod::Text turns white space in S<> into no-break space.
+subtest 'no break at non-breaking space' => sub {
+    my $pod = "=encoding utf8\n\n=pod\n\n"
+        . "Thus the expression behaves exactly like the other one, "
+        . "assuming that S<gggg hhhh iiii> is as simple a scalar as it looks.\n\n"
+        . "この式は S<gggg hhhh iiii> と同じであることを確かめるための文です。\n\n=cut\n";
+    for my $w (20 .. 60) {
+        my $out = render_string('Pod::Text::Fancy', { width => $w, theme => 'none' }, $pod);
+        my $n = () = $out =~ /gggg hhhh iiii/g;
+        is $n, 2, "S<> is on one line at width $w" or last;
+    }
+};
+
 done_testing;
