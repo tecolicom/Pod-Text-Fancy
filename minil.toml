@@ -1,5 +1,12 @@
-name = "Pod-Text-Fancy"
-badges = ["github-actions/test.yml"]
-module_maker="ModuleBuildTiny"
+name           = "Pod-Text-Fancy"
+badges         = [ 'github-actions/test', 'metacpan' ]
+authority      = "cpan:UTASHIRO"
+
+module_maker   = "ModuleBuildTiny"
 static_install = "auto"
 
+[release]
+branch = "main"
+
+[FileGatherer]
+exclude_match = [ '^\.superpowers/' ]
