@@ -80,7 +80,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         head4      D      ${base}UD            ${base}UD            I
         bold       D      D                    D                    D
         italic     U      I                    I                    I
-        code              L00/L23              L25/L05              K/L20
+        code              L00/L23              L25/L05              K/L23
         file              I                    I
         verbatim          /L24;E               /L03;E
         link                                                        CU
