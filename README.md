@@ -80,17 +80,17 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         head4      D      ${base}UD            ${base}UD            I
         bold       D      D                    D                    D
         italic     U      I                    I                    I
-        code              L00/L23              L25/L05              R/W
+        code              L00/L23              L25/L05
         file              I                    I
-        verbatim          /L24;E               /L03;E               R
+        verbatim          /L24;E               /L03;E
         link                                                        CU
 
     `link` is the text of `L<>`.
 
 - **quotes**
 
-    Same as Pod::Text, but the default is `none` with themes `light`,
-    `dark` and `pandoc`, which color `C<>` text.
+    Same as Pod::Text, but the default is `none` with themes `light` and
+    `dark`, which color `C<>` text.
 
 # METHODS
 

@@ -52,14 +52,13 @@ our %THEME = (
     },
     # After the ANSI output of pandoc.
     pandoc => {
+        quotes   => 1,
         head1    => q(D),
         head2    => q(D),
         head3    => q(I),
         head4    => q(I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(R/W),
-        verbatim => q(R),
         link     => q(CU),
     },
 );
@@ -341,17 +340,17 @@ Theme C<none> ignores the colormap.
     head4      D      ${base}UD            ${base}UD            I
     bold       D      D                    D                    D
     italic     U      I                    I                    I
-    code              L00/L23              L25/L05              R/W
+    code              L00/L23              L25/L05
     file              I                    I
-    verbatim          /L24;E               /L03;E               R
+    verbatim          /L24;E               /L03;E
     link                                                        CU
 
 C<link> is the text of C<LE<lt>E<gt>>.
 
 =item B<quotes>
 
-Same as Pod::Text, but the default is C<none> with themes C<light>,
-C<dark> and C<pandoc>, which color C<CE<lt>E<gt>> text.
+Same as Pod::Text, but the default is C<none> with themes C<light> and
+C<dark>, which color C<CE<lt>E<gt>> text.
 
 =back
 
