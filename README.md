@@ -35,6 +35,10 @@ terminal.  It does two things that Pod::Text and its subclasses
     Line breaks in the source between two wide characters are removed,
     instead of being turned into a space.
 
+    A paragraph without wide characters is folded at exactly the same
+    places as Pod::Text does, decorated or not, and Japanese line breaking
+    is not applied to it.
+
 - Decoration
 
     Headings, `B<>`, `I<>`, `C<>`,
@@ -43,8 +47,8 @@ terminal.  It does two things that Pod::Text and its subclasses
     [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Since `C<>` text is colored, the quotes around
     it are omitted by default.
 
-With ASCII text and `color` disabled, the output is the same as that
-of Pod::Text.
+With `color` disabled, a document without wide characters is
+formatted the same as by Pod::Text.
 
 # OPTIONS
 

@@ -119,19 +119,25 @@ sub cmd_verbatim {
 sub runin { 4 }
 
 my $wide = qr/[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
+my $esc = qr/\e\[[\d;]*[mK]/;
 
 # Remove line breaks in the source between wide characters before
-# Pod::Text turns them into spaces.
+# Pod::Text turns them into spaces.  Escape sequences of decoration may
+# sit between the line break and the wide characters.
 sub reformat {
     my $self = shift;
     local $_ = shift;
-    s/(?<=$wide)[ \t]*\n[ \t]*(?=$wide)//g;
+    s/$wide(?:$esc)*\K[ \t]*\n[ \t]*(?=(?:$esc)*$wide)//g;
     return $self->SUPER::reformat($_);
 }
 
 sub wrap {
     my $self = shift;
     local $_ = shift;
+    unless (/$wide/) {
+        my $output = $self->_wrap_like_pod_text($_);
+        return $output if defined $output;
+    }
     my $spaces = ' ' x $$self{MARGIN};
     my $width = $$self{opt_width} - $$self{MARGIN};
     if ($width <= 0) {
@@ -147,6 +153,32 @@ sub wrap {
     );
     my @lines = $fold->configure(width => $width)->text($_)->chops;
     s/[ \t]+$// for @lines;
+    my $output = join '', map { $spaces . $_ . "\n" } @lines;
+    $output = $spaces unless @lines;
+    $output =~ s/\s+$/\n\n/;
+    return $output;
+}
+
+# Text without wide characters is folded at the same places as Pod::Text
+# does: compute them by Pod::Text::wrap on the text without escape
+# sequences, then cut the decorated text there with Text::ANSI::Fold,
+# which closes and reopens the attributes on each line.  Returns undef
+# when the layout can not be mapped back to the text.
+sub _wrap_like_pod_text {
+    my ($self, $text) = @_;
+    return undef if $$self{opt_width} - $$self{MARGIN} <= 0;
+    my $plain = $self->strip_format($text);
+    my $spaces = ' ' x $$self{MARGIN};
+    my @content = map { s/^\Q$spaces\E//r } split /\n/, Pod::Text::wrap($self, $plain);
+    my ($pos, @widths) = (0);
+    for my $c (@content) {
+        my ($ws) = substr($plain, $pos) =~ /^([ \t\n]*)/;
+        return undef if substr($plain, $pos + length $ws, length $c) ne $c;
+        push @widths, length $ws, length $c;
+        $pos += length($ws) + length($c);
+    }
+    my @pieces = Text::ANSI::Fold->new->text($text)->chops(width => \@widths);
+    my @lines = @pieces[ grep { $_ % 2 } 0 .. $#pieces ];
     my $output = join '', map { $spaces . $_ . "\n" } @lines;
     $output = $spaces unless @lines;
     $output =~ s/\s+$/\n\n/;
@@ -239,6 +271,10 @@ like a period written in the margin of manuscript paper.
 Line breaks in the source between two wide characters are removed,
 instead of being turned into a space.
 
+A paragraph without wide characters is folded at exactly the same
+places as Pod::Text does, decorated or not, and Japanese line breaking
+is not applied to it.
+
 =item Decoration
 
 Headings, C<BE<lt>E<gt>>, C<IE<lt>E<gt>>, C<CE<lt>E<gt>>,
@@ -249,8 +285,8 @@ it are omitted by default.
 
 =back
 
-With ASCII text and C<color> disabled, the output is the same as that
-of Pod::Text.
+With C<color> disabled, a document without wide characters is
+formatted the same as by Pod::Text.
 
 =head1 OPTIONS
 
