@@ -1,6 +1,6 @@
 requires 'perl', '5.014';
 
-requires 'Pod::Text', '5.01';
+requires 'Pod::Text', '4.14';
 requires 'Pod::Perldoc', '3.23';
 requires 'Text::ANSI::Fold', '2.40';
 requires 'Term::ANSIColor::Concise', '3.06';

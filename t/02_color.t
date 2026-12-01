@@ -54,7 +54,7 @@ subtest 'nested across wrap' => sub {
         my $out = '';
         $p->output_string(\$out);
         $p->parse_string_document($pod);
-        Encode::decode('UTF-8', $out);
+        Encode::is_utf8($out) ? $out : Encode::decode('UTF-8', $out);
     } 1, 0;
     my @lines = split /\n/, $color;
     ok @lines > 1, 'wrapped';
