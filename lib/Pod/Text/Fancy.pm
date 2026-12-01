@@ -59,7 +59,7 @@ our %THEME = (
         bold     => q(D),
         italic   => q(I),
         code     => q(K/L23),
-        link     => q(CU),
+        link     => q(U),
     },
 );
 
@@ -343,7 +343,7 @@ Theme C<none> ignores the colormap.
     code              L00/L23              L25/L05              K/L23
     file              I                    I
     verbatim          /L24;E               /L03;E
-    link                                                        CU
+    link                                                        U
 
 C<link> is the text of C<LE<lt>E<gt>>.
 

@@ -34,7 +34,7 @@ subtest 'pandoc theme' => sub {
     my $p = Pod::Text::Fancy->new(theme => 'pandoc');
     my %want = (head1 => 'D', head2 => 'D', head3 => 'I', head4 => 'I',
                 bold => 'D', italic => 'I', code => 'K/L23', file => '',
-                verbatim => '', link => 'CU');
+                verbatim => '', link => 'U');
     is $p->color_spec($_), $want{$_}, "pandoc $_" for sort keys %want;
 };
 

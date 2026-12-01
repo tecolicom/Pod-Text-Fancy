@@ -83,7 +83,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         code              L00/L23              L25/L05              K/L23
         file              I                    I
         verbatim          /L24;E               /L03;E
-        link                                                        CU
+        link                                                        U
 
     `link` is the text of `L<>`.
 
