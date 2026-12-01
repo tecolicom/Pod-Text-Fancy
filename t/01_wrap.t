@@ -9,7 +9,7 @@ use Pod::Text::Fancy;
 
 binmode Test::More->builder->$_, ':utf8' for qw(output failure_output todo_output);
 
-my %opt = (width => 40);
+my %opt = (width => 40, theme => 'none');
 my $ja = render('Pod::Text::Fancy', \%opt, 't/data/ja.pod');
 # verbatim paragraphs are not folded (spec), so leave them out
 (my $ja_text = $ja) =~ s/^ +# 整形済みの段落.*//ms;

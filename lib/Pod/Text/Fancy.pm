@@ -11,7 +11,21 @@ use Text::ANSI::Fold qw(:constants);
 use Text::VisualWidth::PP ();
 use Term::ANSIColor::Concise qw(ansi_color);
 
+# quotes: keep the quotes around C<> text.  An empty or missing spec
+# means not decorated.
 our %THEME = (
+    none => {
+        quotes   => 1,
+    },
+    bold => {
+        quotes   => 1,
+        head1    => q(D),
+        head2    => q(D),
+        head3    => q(D),
+        head4    => q(D),
+        bold     => q(D),
+        italic   => q(U),
+    },
     light => {
         base     => q(<RoyalBlue>=y25),
         head1    => q(L25D/${base};E),
@@ -40,40 +54,47 @@ our %THEME = (
 
 my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap);
 
-# Without a theme, the output is not decorated.
+my %LABEL = map { $_ => 1 }
+    qw(head1 head2 head3 head4 bold italic code file verbatim);
+
+# The default theme is bold.  Theme none does not decorate.
 sub new {
     my $class = shift;
     my %opt = @_;
     my %fancy = map { $_ => delete $opt{$_} } grep { exists $opt{$_} } keys %FANCY_OPTION;
     $fancy{colormap} //= {};
-    if (defined $fancy{theme}) {
-        $THEME{$fancy{theme}} or croak "Unknown theme: $fancy{theme}";
-    }
+    $fancy{theme} //= q(bold);
+    my $theme = $THEME{$fancy{theme}} or croak "Unknown theme: $fancy{theme}";
     for my $label (keys %{$fancy{colormap}}) {
-        croak "Unknown color label: $label"
-            if $label eq q(base) or not exists $THEME{light}{$label};
+        croak "Unknown color label: $label" unless $LABEL{$label};
     }
-    $fancy{color} = defined $fancy{theme};
-    $opt{quotes} //= q(none) if $fancy{color};
+    $fancy{color} = $fancy{theme} ne q(none);
+    $opt{quotes} //= q(none) unless $theme->{quotes};
     my $self = $class->SUPER::new(%opt);
     $self->{FANCY} = \%fancy;
     return $self;
 }
 
 # Color spec of $label in Term::ANSIColor::Concise notation, with
-# ${base} expanded to the base color of the theme (light if none).
+# ${base} expanded to the base color of the theme.  Empty if $label is
+# not decorated.
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
-    my $theme = $THEME{$fancy->{theme} // 'light'};
-    my $spec = $fancy->{colormap}{$label} // $theme->{$label};
-    $spec =~ s/\$\{base\}/$theme->{base}/g;
+    my $theme = $THEME{$fancy->{theme}};
+    my $spec = $fancy->{colormap}{$label} // $theme->{$label} // q();
+    $spec =~ s/\$\{base\}/$theme->{base}/g if defined $theme->{base};
     return $spec;
+}
+
+sub _decorates {
+    my ($self, $label) = @_;
+    return $self->{FANCY}{color} && $self->color_spec($label) ne q();
 }
 
 sub _paint {
     my ($self, $label, $text) = @_;
-    return $text unless $self->{FANCY}{color};
+    return $text unless $self->_decorates($label);
     return ansi_color($self->color_spec($label), $text);
 }
 
@@ -96,7 +117,7 @@ for my $pair ([ b => 'bold' ], [ i => 'italic' ], [ f => 'file' ]) {
     no strict 'refs';
     *{$method} = sub {
         my $self = shift;
-        return $super->($self, @_) unless $self->{FANCY}{color};
+        return $super->($self, @_) unless $self->_decorates($label);
         return $self->_paint($label => $_[1]);
     };
 }
@@ -108,7 +129,7 @@ sub cmd_c {
 
 sub cmd_verbatim {
     my ($self, $attrs, $text) = @_;
-    return $self->SUPER::cmd_verbatim($attrs, $text) unless $self->{FANCY}{color};
+    return $self->SUPER::cmd_verbatim($attrs, $text) unless $self->_decorates(q(verbatim));
     $self->item if defined $$self{ITEM};
     return if $text =~ /^\s*$/;
     my $margin = q( ) x $$self{MARGIN};

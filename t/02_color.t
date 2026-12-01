@@ -21,6 +21,9 @@ sub balanced {
 }
 
 subtest 'theme' => sub {
+    is +Pod::Text::Fancy->new->color_spec('head1'), 'D', 'bold theme by default';
+    is +Pod::Text::Fancy->new->color_spec('italic'), 'U', 'italic is underlined';
+    is +Pod::Text::Fancy->new->color_spec('code'), '', 'code is not decorated';
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), 'L25D/<RoyalBlue>=y25;E', 'light head1';
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), 'L00D/<RoyalBlue>=y80;E', 'dark head1';
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/L23', 'light code';
@@ -38,8 +41,13 @@ my $ja = render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/j
 
 subtest 'decorated' => sub {
     like $ja, qr/\e\[/, 'decorated with a theme';
-    my $plain = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
-    unlike $plain, qr/\e\[/, 'not decorated by default';
+    my $plain = render('Pod::Text::Fancy', { width => 40, theme => 'none' }, 't/data/ja.pod');
+    unlike $plain, qr/\e\[/, 'not decorated with theme none';
+    my $bold = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
+    like $bold, qr/^\e\[1m名前/m, 'heading is bold by default';
+    like $bold, qr/\e\[4m斜体の/, 'italic is underlined by default';
+    like plain($bold), qr/"コード"/, 'code is quoted by default';
+    unlike $bold, qr/\e\[[\d;]*m"?コード/, 'code is not decorated by default';
 };
 
 subtest 'balanced' => sub {
@@ -50,7 +58,7 @@ subtest 'nested across wrap' => sub {
     my $pod = "=encoding utf8\n\n=pod\n\n"
         . "B<太字の中に C<code> がある、幅四十桁を超えるとても長い文です。ここまで太字>\n\n=cut\n";
     my ($color, $plain) = map {
-        my $p = Pod::Text::Fancy->new(width => 40, quotes => q(none), $_ ? (theme => 'light') : ());
+        my $p = Pod::Text::Fancy->new(width => 40, quotes => q(none), theme => $_ ? 'light' : 'none');
         my $out = '';
         $p->output_string(\$out);
         $p->parse_string_document($pod);
@@ -73,6 +81,7 @@ subtest 'quotes' => sub {
     };
     unlike $run->(theme => 'light'), qr/"foo"/, 'no quotes when decorated';
     like $run->(), qr/"foo"/, 'quotes by default';
+    like $run->(theme => 'none'), qr/"foo"/, 'quotes with theme none';
     like $run->(theme => 'light', quotes => "''"), qr/'foo'/, 'explicit quotes are kept';
 };
 

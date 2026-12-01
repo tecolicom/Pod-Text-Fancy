@@ -30,7 +30,7 @@ sub balanced {
 subtest 'source newline next to decoration' => sub {
     my $pod = "=encoding utf8\n\n=pod\n\n途中\nB<改行>した\nB<文章>\nです。\n\n=cut\n";
     my $color = render_string('Pod::Text::Fancy', { width => 40, theme => 'light' }, $pod);
-    my $plain = render_string('Pod::Text::Fancy', { width => 40 }, $pod);
+    my $plain = render_string('Pod::Text::Fancy', { width => 40, theme => 'none' }, $pod);
     is plain($color), $plain, 'same text with and without color';
     like $plain, qr/途中改行した文章です。/, 'no space between wide characters';
 };
@@ -38,8 +38,8 @@ subtest 'source newline next to decoration' => sub {
 subtest 'wide item tag that fits' => sub {
     my $pod = "=encoding utf8\n\n=over 8\n\n=item 名前\n\n短い。\n\n"
         . "=item B<名前>\n\n短い。\n\n=item C<foo>\n\n短い。\n\n=back\n\n=cut\n";
-    for my $theme (undef, 'light') {
-        my $color = $theme // 'none';
+    for my $theme ('none', 'bold', 'light') {
+        my $color = $theme;
         my $out;
         my @w = warnings_of(sub {
             $out = render_string('Pod::Text::Fancy', { width => 40, theme => $theme }, $pod);
@@ -65,11 +65,11 @@ subtest 'no characters lost with zero-width and combining characters' => sub {
     (my $want = $pod) =~ s/^=.*\n//mg;
     $want =~ s/B<(.*?)>/$1/;
     $want =~ s/\s+//g;
-    for my $theme (undef, 'light') {
+    for my $theme ('none', 'bold', 'light') {
         for my $w (20 .. 50) {
             (my $got = plain(render_string('Pod::Text::Fancy',
                 { width => $w, theme => $theme }, $pod))) =~ s/\s+//g;
-            is $got, $want, "width $w theme " . ($theme // 'none') or last;
+            is $got, $want, "width $w theme $theme" or last;
         }
     }
 };
