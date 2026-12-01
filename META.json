@@ -1,5 +1,5 @@
 {
-   "abstract" : "Convert POD to text folded by display width",
+   "abstract" : "Format POD for the terminal, with Japanese line breaking and decoration",
    "author" : [
       "Kazumasa Utashiro"
    ],

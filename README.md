@@ -1,7 +1,7 @@
 
 # NAME
 
-Pod::Text::Fancy - Convert POD to text folded by display width
+Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and decoration
 
 # SYNOPSIS
 

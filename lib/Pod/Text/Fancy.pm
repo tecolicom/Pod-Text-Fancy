@@ -255,7 +255,7 @@ __END__
 
 =head1 NAME
 
-Pod::Text::Fancy - Convert POD to text folded by display width
+Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and decoration
 
 =head1 SYNOPSIS
 
