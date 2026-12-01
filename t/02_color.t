@@ -30,6 +30,31 @@ subtest 'theme' => sub {
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/L03;E', 'dark verbatim';
 };
 
+subtest 'pandoc theme' => sub {
+    my $p = Pod::Text::Fancy->new(theme => 'pandoc');
+    my %want = (head1 => 'D', head2 => 'D', head3 => 'I', head4 => 'I',
+                bold => 'D', italic => 'I', code => 'R/W', file => '',
+                verbatim => 'R', link => 'CU');
+    is $p->color_spec($_), $want{$_}, "pandoc $_" for sort keys %want;
+};
+
+subtest 'link' => sub {
+    my $doc = "=pod\n\nSee L<Foo::Bar> and L<site|https://x.org/>.\n\n=cut\n";
+    my $run = sub {
+        my $p = Pod::Text::Fancy->new(width => 80, @_);
+        my $out = '';
+        $p->output_string(\$out);
+        $p->parse_string_document($doc);
+        $out;
+    };
+    my $pandoc = $run->(theme => 'pandoc');
+    like $pandoc, qr/(?:\e\[[\d;]*m)+Foo::Bar\e\[(?:0)?m/, 'link is decorated with theme pandoc';
+    like plain($pandoc), qr/site <https:\/\/x.org\/>/, 'url text is kept';
+    unlike $run->(), qr/(?:\e\[[\d;]*m)+Foo/, 'link is not decorated with theme bold';
+    like $run->(colormap => { link => 'R' }), qr/\e\[31mFoo::Bar/, 'colormap link';
+    is plain($run->(theme => 'pandoc')), $run->(theme => 'none'), 'same text as theme none';
+};
+
 subtest 'colormap' => sub {
     is +Pod::Text::Fancy->new(theme => 'light', colormap => { head1 => 'RD' })->color_spec('head1'), 'RD', 'override';
     ok !eval { Pod::Text::Fancy->new(theme => 'light', colormap => { nosuch => 'R' }); 1 }, 'unknown label croaks';

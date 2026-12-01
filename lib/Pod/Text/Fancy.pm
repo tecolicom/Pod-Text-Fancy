@@ -50,12 +50,24 @@ our %THEME = (
         file     => q(I),
         verbatim => q(/L03;E),
     },
+    # After the ANSI output of pandoc.
+    pandoc => {
+        head1    => q(D),
+        head2    => q(D),
+        head3    => q(I),
+        head4    => q(I),
+        bold     => q(D),
+        italic   => q(I),
+        code     => q(R/W),
+        verbatim => q(R),
+        link     => q(CU),
+    },
 );
 
 my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap);
 
 my %LABEL = map { $_ => 1 }
-    qw(head1 head2 head3 head4 bold italic code file verbatim);
+    qw(head1 head2 head3 head4 bold italic code file verbatim link);
 
 # The default theme is bold.  Theme none does not decorate.
 sub new {
@@ -125,6 +137,11 @@ for my $pair ([ b => 'bold' ], [ i => 'italic' ], [ f => 'file' ]) {
 sub cmd_c {
     my $self = shift;
     return $self->_paint(code => $self->SUPER::cmd_c(@_));
+}
+
+sub cmd_l {
+    my $self = shift;
+    return $self->_paint(link => $self->SUPER::cmd_l(@_));
 }
 
 sub cmd_verbatim {
@@ -289,8 +306,9 @@ The output is decorated by a theme.  The default theme C<bold> makes
 headings and C<BE<lt>E<gt>> text bold and C<IE<lt>E<gt>> text
 underlined, like L<Pod::Text::Termcap>.  Themes C<light> and C<dark>
 color the text with L<Term::ANSIColor::Concise>, following the colors
-of L<App::mdee>.  Theme C<none> does not decorate, and the output looks
-the same as that of Pod::Text except for the above.
+of L<App::mdee>.  Theme C<pandoc> follows the colors of the ANSI output
+of L<pandoc|https://pandoc.org/>.  Theme C<none> does not decorate, and
+the output looks the same as that of Pod::Text except for the above.
 
 =back
 
@@ -301,7 +319,7 @@ With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 
 =over 4
 
-=item B<theme> => C<bold> | C<light> | C<dark> | C<none>
+=item B<theme> => C<bold> | C<light> | C<dark> | C<pandoc> | C<none>
 
 Theme of decoration.  Default is C<bold>.  An unknown theme is an
 error.
@@ -315,22 +333,25 @@ is the base color of the theme: C<< <RoyalBlue>=y25 >> for light and
 C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an error.
 Theme C<none> ignores the colormap.
 
-    label      bold   light                dark
-    -----      ----   -----                ----
-    head1      D      L25D/${base};E       L00D/${base};E
-    head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E
-    head3      D      L25DN/${base}+y20    L00DN/${base}-y15
-    head4      D      ${base}UD            ${base}UD
-    bold       D      D                    D
-    italic     U      I                    I
-    code              L00/L23              L25/L05
+    label      bold   light                dark                 pandoc
+    -----      ----   -----                ----                 ------
+    head1      D      L25D/${base};E       L00D/${base};E       D
+    head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
+    head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
+    head4      D      ${base}UD            ${base}UD            I
+    bold       D      D                    D                    D
+    italic     U      I                    I                    I
+    code              L00/L23              L25/L05              R/W
     file              I                    I
-    verbatim          /L24;E               /L03;E
+    verbatim          /L24;E               /L03;E               R
+    link                                                        CU
+
+C<link> is the text of C<LE<lt>E<gt>>.
 
 =item B<quotes>
 
-Same as Pod::Text, but the default is C<none> with themes C<light> and
-C<dark>, which color C<CE<lt>E<gt>> text.
+Same as Pod::Text, but the default is C<none> with themes C<light>,
+C<dark> and C<pandoc>, which color C<CE<lt>E<gt>> text.
 
 =back
 

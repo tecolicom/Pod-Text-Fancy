@@ -49,15 +49,16 @@ It differs from Pod::Text in the following.
     headings and `B<>` text bold and `I<>` text
     underlined, like [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap).  Themes `light` and `dark`
     color the text with [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors
-    of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Theme `none` does not decorate, and the output looks
-    the same as that of Pod::Text except for the above.
+    of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Theme `pandoc` follows the colors of the ANSI output
+    of [pandoc](https://pandoc.org/).  Theme `none` does not decorate, and
+    the output looks the same as that of Pod::Text except for the above.
 
 # OPTIONS
 
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
 With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w theme:dark`.
 
-- **theme** => `bold` | `light` | `dark` | `none`
+- **theme** => `bold` | `light` | `dark` | `pandoc` | `none`
 
     Theme of decoration.  Default is `bold`.  An unknown theme is an
     error.
@@ -71,22 +72,25 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     `<RoyalBlue>=y80` for dark.  An unknown label is an error.
     Theme `none` ignores the colormap.
 
-        label      bold   light                dark
-        -----      ----   -----                ----
-        head1      D      L25D/${base};E       L00D/${base};E
-        head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E
-        head3      D      L25DN/${base}+y20    L00DN/${base}-y15
-        head4      D      ${base}UD            ${base}UD
-        bold       D      D                    D
-        italic     U      I                    I
-        code              L00/L23              L25/L05
+        label      bold   light                dark                 pandoc
+        -----      ----   -----                ----                 ------
+        head1      D      L25D/${base};E       L00D/${base};E       D
+        head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
+        head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
+        head4      D      ${base}UD            ${base}UD            I
+        bold       D      D                    D                    D
+        italic     U      I                    I                    I
+        code              L00/L23              L25/L05              R/W
         file              I                    I
-        verbatim          /L24;E               /L03;E
+        verbatim          /L24;E               /L03;E               R
+        link                                                        CU
+
+    `link` is the text of `L<>`.
 
 - **quotes**
 
-    Same as Pod::Text, but the default is `none` with themes `light` and
-    `dark`, which color `C<>` text.
+    Same as Pod::Text, but the default is `none` with themes `light`,
+    `dark` and `pandoc`, which color `C<>` text.
 
 # METHODS
 
@@ -101,15 +105,15 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
 # BUGS
 
-All text is folded by [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), so the output for text
-without wide characters may differ from that of Pod::Text:
+All text is folded by [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), and Japanese line breaking
+rules also apply to ASCII punctuation, so `%hash` or `:name` may be
+split, and a line may exceed the width, which Pod::Text does not do.
 
-- A line may break after a non-breaking space made by
-`S<>` or `C<>`.
-- Japanese line breaking rules also apply to ASCII punctuation,
-so `%hash` or `:name` may be split, and a line may exceed the width.
-- Words in scripts other than ASCII and Latin, such as Cyrillic,
-may be split in the middle.
+Text::ANSI::Fold 2.40 takes only ASCII and Latin characters as word
+characters, and a no-break space as a white space.  This module
+overrides it while folding, so that words in other scripts such as
+Cyrillic and Greek are not split, and a line does not break at a
+no-break space from `S<>`.
 
 Verbatim paragraphs are not folded, as in Pod::Text.
 
