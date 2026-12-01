@@ -8,6 +8,7 @@ Pod::Text::Fancy - Convert POD to text folded by display width
     perldoc -o fancy Some::Module
 
     PERLDOC="-o fancy" perldoc Some::Module
+    PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
@@ -20,8 +21,7 @@ Pod::Text::Fancy - Convert POD to text folded by display width
 **Pod::Text::Fancy** is a subclass of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText) for reading POD
 written in Japanese and other languages with wide characters.
 
-By default, the output looks the same as that of Pod::Text, except for
-the following.
+It differs from Pod::Text in the following.
 
 - Folding by display width
 
@@ -43,49 +43,50 @@ the following.
 
     The tag of `=item` is measured by display width.
 
-## Decoration
+- Decoration
 
-When a theme is given, headings, `B<>`, `I<>`,
-`C<>`, `F<>` and verbatim paragraphs are colored
-with [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise).  The colors follow those of
-[App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Since `C<>` text is colored, the quotes around
-it are omitted by default.
+    The output is decorated by a theme.  The default theme `bold` makes
+    headings and `B<>` text bold and `I<>` text
+    underlined, like [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap).  Themes `light` and `dark`
+    color the text with [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors
+    of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Theme `none` does not decorate, and the output looks
+    the same as that of Pod::Text except for the above.
 
 # OPTIONS
 
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
 With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w theme:dark`.
 
-- **theme** => `light` | `dark`
+- **theme** => `bold` | `light` | `dark` | `none`
 
-    Decorate the output with the theme for light or dark terminal
-    background.  Without a theme, the output is not decorated.  An unknown
-    theme is an error.
+    Theme of decoration.  Default is `bold`.  An unknown theme is an
+    error.
 
 - **colormap** => { _label_ => _spec_, ... }
 
-    Override the color of each label of the theme, in
-    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  With perldoc, give
-    `-w colormap:_label_=_spec_`, which can be repeated.  In a spec,
-    `${base}` is the base color of the theme: `<RoyalBlue>=y25` for
-    light and `<RoyalBlue>=y80` for dark.  An unknown label is an
-    error.
+    Override the decoration of each label, in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise)
+    notation.  With perldoc, give `-w colormap:_label_=_spec_`, which can
+    be repeated.  An empty spec means no decoration.  In a spec, `${base}`
+    is the base color of the theme: `<RoyalBlue>=y25` for light and
+    `<RoyalBlue>=y80` for dark.  An unknown label is an error.
+    Theme `none` ignores the colormap.
 
-        label      light                dark
-        -----      -----                ----
-        head1      L25D/${base};E       L00D/${base};E
-        head2      L25D/${base}+y20;E   L00D/${base}-y15;E
-        head3      L25DN/${base}+y20    L00DN/${base}-y15
-        head4      ${base}UD            ${base}UD
-        bold       D                    D
-        italic     I                    I
-        code       L00/L23              L25/L05
-        file       I                    I
-        verbatim   /L24;E               /L03;E
+        label      bold   light                dark
+        -----      ----   -----                ----
+        head1      D      L25D/${base};E       L00D/${base};E
+        head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E
+        head3      D      L25DN/${base}+y20    L00DN/${base}-y15
+        head4      D      ${base}UD            ${base}UD
+        bold       D      D                    D
+        italic     U      I                    I
+        code              L00/L23              L25/L05
+        file              I                    I
+        verbatim          /L24;E               /L03;E
 
 - **quotes**
 
-    Same as Pod::Text, but the default is `none` when a theme is given.
+    Same as Pod::Text, but the default is `none` with themes `light` and
+    `dark`, which color `C<>` text.
 
 # METHODS
 

@@ -154,10 +154,15 @@ are a physical limit, so room for them is reserved.
 
 =head2 Decoration
 
-The output is decorated only when a theme is given, as in
-C<-w theme:dark>.  Then it is decorated even when the output is not a
-terminal, unless the C<NO_COLOR> environment variable is set to a
-non-empty value.
+Without C<-w theme>, the default theme C<bold> is used when the
+standard output is a terminal and C<TERM> is set and not C<dumb>;
+otherwise the output is not decorated.
+
+A theme given by C<-w theme:I<name>> is always used, even when the
+output is not a terminal.  Use C<-w theme:none> to turn off decoration.
+
+When the C<NO_COLOR> environment variable is set to a non-empty value,
+the output is not decorated in either case.
 
 When the pager is B<less> or B<more>, C<-R> is set in C<LESS> or
 C<MORE> unless it is already defined.

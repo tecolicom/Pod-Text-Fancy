@@ -238,6 +238,7 @@ Pod::Text::Fancy - Convert POD to text folded by display width
     perldoc -o fancy Some::Module
 
     PERLDOC="-o fancy" perldoc Some::Module
+    PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
@@ -250,8 +251,7 @@ Pod::Text::Fancy - Convert POD to text folded by display width
 B<Pod::Text::Fancy> is a subclass of L<Pod::Text> for reading POD
 written in Japanese and other languages with wide characters.
 
-By default, the output looks the same as that of Pod::Text, except for
-the following.
+It differs from Pod::Text in the following.
 
 =over 4
 
@@ -275,15 +275,16 @@ instead of being turned into a space.
 
 The tag of C<=item> is measured by display width.
 
+=item Decoration
+
+The output is decorated by a theme.  The default theme C<bold> makes
+headings and C<BE<lt>E<gt>> text bold and C<IE<lt>E<gt>> text
+underlined, like L<Pod::Text::Termcap>.  Themes C<light> and C<dark>
+color the text with L<Term::ANSIColor::Concise>, following the colors
+of L<App::mdee>.  Theme C<none> does not decorate, and the output looks
+the same as that of Pod::Text except for the above.
+
 =back
-
-=head2 Decoration
-
-When a theme is given, headings, C<BE<lt>E<gt>>, C<IE<lt>E<gt>>,
-C<CE<lt>E<gt>>, C<FE<lt>E<gt>> and verbatim paragraphs are colored
-with L<Term::ANSIColor::Concise>.  The colors follow those of
-L<App::mdee>.  Since C<CE<lt>E<gt>> text is colored, the quotes around
-it are omitted by default.
 
 =head1 OPTIONS
 
@@ -292,36 +293,36 @@ With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 
 =over 4
 
-=item B<theme> => C<light> | C<dark>
+=item B<theme> => C<bold> | C<light> | C<dark> | C<none>
 
-Decorate the output with the theme for light or dark terminal
-background.  Without a theme, the output is not decorated.  An unknown
-theme is an error.
+Theme of decoration.  Default is C<bold>.  An unknown theme is an
+error.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
 
-Override the color of each label of the theme, in
-L<Term::ANSIColor::Concise> notation.  With perldoc, give
-C<-w colormap:I<label>=I<spec>>, which can be repeated.  In a spec,
-C<${base}> is the base color of the theme: C<< <RoyalBlue>=y25 >> for
-light and C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an
-error.
+Override the decoration of each label, in L<Term::ANSIColor::Concise>
+notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
+be repeated.  An empty spec means no decoration.  In a spec, C<${base}>
+is the base color of the theme: C<< <RoyalBlue>=y25 >> for light and
+C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an error.
+Theme C<none> ignores the colormap.
 
-    label      light                dark
-    -----      -----                ----
-    head1      L25D/${base};E       L00D/${base};E
-    head2      L25D/${base}+y20;E   L00D/${base}-y15;E
-    head3      L25DN/${base}+y20    L00DN/${base}-y15
-    head4      ${base}UD            ${base}UD
-    bold       D                    D
-    italic     I                    I
-    code       L00/L23              L25/L05
-    file       I                    I
-    verbatim   /L24;E               /L03;E
+    label      bold   light                dark
+    -----      ----   -----                ----
+    head1      D      L25D/${base};E       L00D/${base};E
+    head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E
+    head3      D      L25DN/${base}+y20    L00DN/${base}-y15
+    head4      D      ${base}UD            ${base}UD
+    bold       D      D                    D
+    italic     U      I                    I
+    code              L00/L23              L25/L05
+    file              I                    I
+    verbatim          /L24;E               /L03;E
 
 =item B<quotes>
 
-Same as Pod::Text, but the default is C<none> when a theme is given.
+Same as Pod::Text, but the default is C<none> with themes C<light> and
+C<dark>, which color C<CE<lt>E<gt>> text.
 
 =back
 
