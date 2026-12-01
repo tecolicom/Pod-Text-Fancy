@@ -1,71 +1,75 @@
 
 # NAME
 
-Pod::Text::Fancy - Convert POD to decorated text folded by display width
+Pod::Text::Fancy - Convert POD to text folded by display width
 
 # SYNOPSIS
 
     perldoc -o fancy Some::Module
 
     PERLDOC="-o fancy" perldoc Some::Module
-    PERLDOC="-o fancy -w mode:dark" perldoc Some::Module
-    perldoc -o fancy -w colormap:head1=RD -w colormap:bold=R Some::Module
+    PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
+    perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
-    my $parser = Pod::Text::Fancy->new(width => 80, mode => 'dark');
+    my $parser = Pod::Text::Fancy->new(width => 80, theme => 'dark');
     $parser->parse_from_file('file.pod');
 
 # DESCRIPTION
 
-**Pod::Text::Fancy** is a subclass of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText) for reading POD on a
-terminal.  It does two things that Pod::Text and its subclasses
-[Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap) and [Pod::Text::Color](https://metacpan.org/pod/Pod%3A%3AText%3A%3AColor) do not.
+**Pod::Text::Fancy** is a subclass of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText) for reading POD
+written in Japanese and other languages with wide characters.
+
+By default, the output looks the same as that of Pod::Text, except for
+the following.
 
 - Folding by display width
 
     Text is folded by [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), which counts the display width of
-    wide characters (Japanese, Chinese, Korean) as two columns and ignores
-    ANSI terminal sequences.  Japanese text is broken according to its line
-    breaking rules: prohibited characters such as `。` and `」` are not
-    placed at the start of a line, but hung at the end of the previous line.
-    A hung line may exceed the given width by up to 4 columns.  The width is
-    the desired length of a line, and the hung characters stick out of it
-    like a period written in the margin of manuscript paper.
+    wide characters (Japanese, Chinese, Korean) as two columns.  Japanese
+    text is broken according to its line breaking rules: prohibited
+    characters such as `。` and `」` are not placed at the start of a
+    line, but hung at the end of the previous line.  A hung line may exceed
+    the given width by up to 4 columns.  The width is the desired length of
+    a line, and the hung characters stick out of it like a period written in
+    the margin of manuscript paper.
+
+- Line breaks between wide characters
 
     Line breaks in the source between two wide characters are removed,
     instead of being turned into a space.
 
-    A paragraph without wide characters is folded at exactly the same
-    places as Pod::Text does, decorated or not, and Japanese line breaking
-    is not applied to it.
+- Width of item tags
 
-- Decoration
+    The tag of `=item` is measured by display width.
 
-    Headings, `B<>`, `I<>`, `C<>`,
-    `F<>` and verbatim paragraphs are colored with
-    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise).  The default colors follow those of
-    [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Since `C<>` text is colored, the quotes around
-    it are omitted by default.
+## Decoration
 
-With `color` disabled, a document without wide characters is
-formatted the same as by Pod::Text.
+When a theme is given, headings, `B<>`, `I<>`,
+`C<>`, `F<>` and verbatim paragraphs are colored
+with [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise).  The colors follow those of
+[App::mdee](https://metacpan.org/pod/App%3A%3Amdee).  Since `C<>` text is colored, the quotes around
+it are omitted by default.
 
 # OPTIONS
 
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
-With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w mode:dark`.
+With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w theme:dark`.
 
-- **mode** => `light` | `dark`
+- **theme** => `light` | `dark`
 
-    Color theme for light or dark terminal background.  Default is
-    `light`.
+    Decorate the output with the theme for light or dark terminal
+    background.  Without a theme, the output is not decorated.  An unknown
+    theme is an error.
 
 - **colormap** => { _label_ => _spec_, ... }
 
-    Override the color of each label, in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise)
-    notation.  With perldoc, give `-w colormap:_label_=_spec_`, which can
-    be repeated.  In a spec, `${base}` is the base color of the theme:
-    `<RoyalBlue>=y25` for light and `<RoyalBlue>=y80` for dark.
+    Override the color of each label of the theme, in
+    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  With perldoc, give
+    `-w colormap:_label_=_spec_`, which can be repeated.  In a spec,
+    `${base}` is the base color of the theme: `<RoyalBlue>=y25` for
+    light and `<RoyalBlue>=y80` for dark.  An unknown label is an
+    error.
 
         label      light                dark
         -----      -----                ----
@@ -79,17 +83,9 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         file       I                    I
         verbatim   /L24;E               /L03;E
 
-    An unknown label or mode is an error.
-
-- **color** => 0 | 1
-
-    Decorate the output or not.  Default is 1.  With 0, formatting falls
-    back to Pod::Text: no escape sequences, and `*italic*` and quoted
-    `"code"`.
-
 - **quotes**
 
-    Same as Pod::Text, but the default is `none` when decorated.
+    Same as Pod::Text, but the default is `none` when a theme is given.
 
 # METHODS
 
@@ -104,9 +100,15 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
 # BUGS
 
-With `perldoc -o fancy -d file`, the output file includes escape
-sequences when perldoc runs on a terminal, as with
-[Pod::Perldoc::ToTerm](https://metacpan.org/pod/Pod%3A%3APerldoc%3A%3AToTerm).  Use `-w color:0`.
+All text is folded by [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), so the output for text
+without wide characters may differ from that of Pod::Text:
+
+- A line may break after a non-breaking space made by
+`S<>` or `C<>`.
+- Japanese line breaking rules also apply to ASCII punctuation,
+so `%hash` or `:name` may be split, and a line may exceed the width.
+- Words in scripts other than ASCII and Latin, such as Cyrillic,
+may be split in the middle.
 
 Verbatim paragraphs are not folded, as in Pod::Text.
 

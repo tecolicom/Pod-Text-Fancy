@@ -1,5 +1,5 @@
 {
-   "abstract" : "Convert POD to decorated text folded by display width",
+   "abstract" : "Convert POD to text folded by display width",
    "author" : [
       "Kazumasa Utashiro"
    ],
