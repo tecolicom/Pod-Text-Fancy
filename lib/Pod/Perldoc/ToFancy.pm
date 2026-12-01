@@ -124,5 +124,73 @@ Pod::Perldoc::ToFancy - render POD with Pod::Text::Fancy for perldoc
 =head1 SYNOPSIS
 
     perldoc -o fancy Some::Module
+    PERLDOC="-o fancy" perldoc Some::Module
+
+=head1 DESCRIPTION
+
+This is the formatter class used by C<perldoc -o fancy>.  It calls
+L<Pod::Text::Fancy>, in the same way as L<Pod::Perldoc::ToTerm> calls
+L<Pod::Text::Termcap>, on which this module is modeled.
+
+=head2 Width
+
+The width is decided in this order:
+
+=over 4
+
+=item 1. C<-w width:I<N>>
+
+=item 2. C<MANWIDTH> environment variable
+
+=item 3. Terminal columns given by L<stty(1)>, minus run-in width (4)
+
+=item 4. 76
+
+=back
+
+The width given by the user is taken as the desired line length, which
+hung characters may exceed by up to 4 columns.  The terminal columns
+are a physical limit, so room for them is reserved.
+
+=head2 Decoration
+
+The output is decorated unless one of the following is true.  An
+explicit C<-w color:0> or C<-w color:1> takes precedence over all of
+them.
+
+=over 4
+
+=item * C<NO_COLOR> environment variable is set and not empty
+
+=item * C<TERM> is not set, or is C<dumb>
+
+=item * Standard output is not a terminal
+
+=back
+
+When the pager is B<less> or B<more>, C<-R> is set in C<LESS> or
+C<MORE> unless it is already defined.
+
+=head2 Options
+
+C<-w> accepts the options of L<Pod::Text> (C<alt>, C<indent>, C<loose>,
+C<quotes>, C<sentence>, C<width>) and of L<Pod::Text::Fancy>
+(C<mode>, C<color>, C<colormap>).  C<colormap> takes
+C<I<label>=I<spec>> and can be repeated.
+
+=head1 SEE ALSO
+
+L<Pod::Text::Fancy>, L<Pod::Perldoc>, L<Pod::Perldoc::ToTerm>
+
+=head1 AUTHOR
+
+Kazumasa Utashiro
+
+=head1 LICENSE
+
+Copyright (C) Kazumasa Utashiro.
+
+This library is free software; you can redistribute it and/or modify
+it under the same terms as Perl itself.
 
 =cut

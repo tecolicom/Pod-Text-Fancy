@@ -1,5 +1,5 @@
 {
-   "abstract" : "Convert POD to fancy text with display-width folding",
+   "abstract" : "Convert POD to decorated text folded by display width",
    "author" : [
       "Kazumasa Utashiro"
    ],
@@ -43,7 +43,7 @@
       "runtime" : {
          "requires" : {
             "Pod::Perldoc" : "3.23",
-            "Pod::Text" : "4.14",
+            "Pod::Text" : "5.01",
             "Term::ANSIColor::Concise" : "3.06",
             "Text::ANSI::Fold" : "2.40",
             "Text::VisualWidth::PP" : "0.09",

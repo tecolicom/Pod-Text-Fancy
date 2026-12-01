@@ -203,15 +203,130 @@ __END__
 
 =head1 NAME
 
-Pod::Text::Fancy - Convert POD to fancy text with display-width folding
+Pod::Text::Fancy - Convert POD to decorated text folded by display width
 
 =head1 SYNOPSIS
 
     perldoc -o fancy Some::Module
 
+    PERLDOC="-o fancy" perldoc Some::Module
+    PERLDOC="-o fancy -w mode:dark" perldoc Some::Module
+    perldoc -o fancy -w colormap:head1=RD -w colormap:bold=R Some::Module
+
+    use Pod::Text::Fancy;
+    my $parser = Pod::Text::Fancy->new(width => 80, mode => 'dark');
+    $parser->parse_from_file('file.pod');
+
 =head1 DESCRIPTION
 
-Pod::Text::Fancy is a subclass of L<Pod::Text>.
+B<Pod::Text::Fancy> is a subclass of L<Pod::Text> for reading POD on a
+terminal.  It does two things that Pod::Text and its subclasses
+L<Pod::Text::Termcap> and L<Pod::Text::Color> do not.
+
+=over 4
+
+=item Folding by display width
+
+Text is folded by L<Text::ANSI::Fold>, which counts the display width of
+wide characters (Japanese, Chinese, Korean) as two columns and ignores
+ANSI terminal sequences.  Japanese text is broken according to its line
+breaking rules: prohibited characters such as C<。> and C<」> are not
+placed at the start of a line, but hung at the end of the previous line.
+A hung line may exceed the given width by up to 4 columns.  The width is
+the desired length of a line, and the hung characters stick out of it
+like a period written in the margin of manuscript paper.
+
+Line breaks in the source between two wide characters are removed,
+instead of being turned into a space.
+
+=item Decoration
+
+Headings, C<BE<lt>E<gt>>, C<IE<lt>E<gt>>, C<CE<lt>E<gt>>,
+C<FE<lt>E<gt>> and verbatim paragraphs are colored with
+L<Term::ANSIColor::Concise>.  The default colors follow those of
+L<App::mdee>.  Since C<CE<lt>E<gt>> text is colored, the quotes around
+it are omitted by default.
+
+=back
+
+With ASCII text and C<color> disabled, the output is the same as that
+of Pod::Text.
+
+=head1 OPTIONS
+
+In addition to the options of L<Pod::Text>, the following are accepted.
+With L<perldoc>, give them by the B<-w> option, as in C<-w mode:dark>.
+
+=over 4
+
+=item B<mode> => C<light> | C<dark>
+
+Color theme for light or dark terminal background.  Default is
+C<light>.
+
+=item B<colormap> => { I<label> => I<spec>, ... }
+
+Override the color of each label, in L<Term::ANSIColor::Concise>
+notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
+be repeated.  In a spec, C<${base}> is the base color of the theme:
+C<< <RoyalBlue>=y25 >> for light and C<< <RoyalBlue>=y80 >> for dark.
+
+    label      light                dark
+    -----      -----                ----
+    head1      L25D/${base};E       L00D/${base};E
+    head2      L25D/${base}+y20;E   L00D/${base}-y15;E
+    head3      L25DN/${base}+y20    L00DN/${base}-y15
+    head4      ${base}UD            ${base}UD
+    bold       D                    D
+    italic     I                    I
+    code       L00/L23              L25/L05
+    file       I                    I
+    verbatim   /L24;E               /L03;E
+
+An unknown label or mode is an error.
+
+=item B<color> => 0 | 1
+
+Decorate the output or not.  Default is 1.  With 0, formatting falls
+back to Pod::Text: no escape sequences, and C<*italic*> and quoted
+C<"code">.
+
+=item B<quotes>
+
+Same as Pod::Text, but the default is C<none> when decorated.
+
+=back
+
+=head1 METHODS
+
+=over 4
+
+=item B<color_spec>(I<label>)
+
+Returns the color spec of I<label>, with C<${base}> expanded.
+
+=item B<runin>
+
+Returns the width of run-in, 4.  A line can exceed the width by this
+much.
+
+=back
+
+=head1 BUGS
+
+With C<perldoc -o fancy -d file>, the output file includes escape
+sequences when perldoc runs on a terminal, as with
+L<Pod::Perldoc::ToTerm>.  Use C<-w color:0>.
+
+Verbatim paragraphs are not folded, as in Pod::Text.
+
+=head1 SEE ALSO
+
+L<Pod::Perldoc::ToFancy>,
+L<Pod::Text>, L<Pod::Text::Termcap>, L<Pod::Text::Color>,
+L<Pod::Perldoc::ToTerm>,
+L<Text::ANSI::Fold>, L<Term::ANSIColor::Concise>,
+L<App::mdee>
 
 =head1 AUTHOR
 

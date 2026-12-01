@@ -2,5 +2,11 @@ Revision history for Perl extension Pod-Text-Fancy
 
 {{$NEXT}}
 
-    - original version
-
+    - First release.
+    - Pod::Text::Fancy: fold by display width with Text::ANSI::Fold,
+      decorate with Term::ANSIColor::Concise (light/dark themes,
+      colormap).
+    - Pod::Perldoc::ToFancy: for perldoc -o fancy.
+    - Require podlators 5.01: Pod::Text item() internals are the same
+      in 5.01, 6.0.0 and 6.1.1, and the tests pass with 5.01 but not
+      with 4.14.
