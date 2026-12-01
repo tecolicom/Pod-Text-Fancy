@@ -21,25 +21,25 @@ sub balanced {
 }
 
 subtest 'theme' => sub {
-    is +Pod::Text::Fancy->new->color_spec('head1'), 'L25D/<RoyalBlue>=y25;E', 'light head1';
-    is +Pod::Text::Fancy->new(mode => 'dark')->color_spec('head1'), 'L00D/<RoyalBlue>=y80;E', 'dark head1';
-    is +Pod::Text::Fancy->new->color_spec('code'), 'L00/L23', 'light code';
-    is +Pod::Text::Fancy->new(mode => 'dark')->color_spec('verbatim'), '/L03;E', 'dark verbatim';
+    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), 'L25D/<RoyalBlue>=y25;E', 'light head1';
+    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), 'L00D/<RoyalBlue>=y80;E', 'dark head1';
+    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/L23', 'light code';
+    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/L03;E', 'dark verbatim';
 };
 
 subtest 'colormap' => sub {
-    is +Pod::Text::Fancy->new(colormap => { head1 => 'RD' })->color_spec('head1'), 'RD', 'override';
-    ok !eval { Pod::Text::Fancy->new(colormap => { nosuch => 'R' }); 1 }, 'unknown label croaks';
+    is +Pod::Text::Fancy->new(theme => 'light', colormap => { head1 => 'RD' })->color_spec('head1'), 'RD', 'override';
+    ok !eval { Pod::Text::Fancy->new(theme => 'light', colormap => { nosuch => 'R' }); 1 }, 'unknown label croaks';
     like $@, qr/nosuch/, 'error names the label';
-    ok !eval { Pod::Text::Fancy->new(mode => 'nosuch'); 1 }, 'unknown mode croaks';
+    ok !eval { Pod::Text::Fancy->new(theme => 'nosuch'); 1 }, 'unknown theme croaks';
 };
 
-my $ja = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
+my $ja = render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod');
 
 subtest 'decorated' => sub {
-    like $ja, qr/\e\[/, 'decorated by default';
-    my $plain = render('Pod::Text::Fancy', { width => 40, color => 0 }, 't/data/ja.pod');
-    unlike $plain, qr/\e\[/, 'not decorated with color => 0';
+    like $ja, qr/\e\[/, 'decorated with a theme';
+    my $plain = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
+    unlike $plain, qr/\e\[/, 'not decorated by default';
 };
 
 subtest 'balanced' => sub {
@@ -50,7 +50,7 @@ subtest 'nested across wrap' => sub {
     my $pod = "=encoding utf8\n\n=pod\n\n"
         . "B<太字の中に C<code> がある、幅四十桁を超えるとても長い文です。ここまで太字>\n\n=cut\n";
     my ($color, $plain) = map {
-        my $p = Pod::Text::Fancy->new(width => 40, color => $_, quotes => q(none));
+        my $p = Pod::Text::Fancy->new(width => 40, quotes => q(none), $_ ? (theme => 'light') : ());
         my $out = '';
         $p->output_string(\$out);
         $p->parse_string_document($pod);
@@ -71,9 +71,9 @@ subtest 'quotes' => sub {
         $p->parse_string_document($doc);
         plain($out);
     };
-    unlike $run->(), qr/"foo"/, 'no quotes when decorated';
-    like $run->(color => 0), qr/"foo"/, 'quotes when not decorated';
-    like $run->(quotes => "''"), qr/'foo'/, 'explicit quotes are kept';
+    unlike $run->(theme => 'light'), qr/"foo"/, 'no quotes when decorated';
+    like $run->(), qr/"foo"/, 'quotes by default';
+    like $run->(theme => 'light', quotes => "''"), qr/'foo'/, 'explicit quotes are kept';
 };
 
 subtest 'verbatim' => sub {
@@ -87,7 +87,7 @@ subtest 'verbatim' => sub {
 subtest 'item colored tag' => sub {
     my $out;
     my @w = warnings_of(sub {
-        $out = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
+        $out = render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod');
     });
     is_deeply [ grep /Bizarre/, @w ], [], 'no Bizarre space warning';
     like plain($out), qr/^ {4}太字\n {8}短い説明。$/m, 'colored wide tag on its own line';

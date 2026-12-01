@@ -38,17 +38,22 @@ our %THEME = (
     },
 );
 
-my %FANCY_OPTION = map { $_ => 1 } qw(color mode colormap);
+my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap);
 
+# Without a theme, the output is not decorated.
 sub new {
     my $class = shift;
     my %opt = @_;
     my %fancy = map { $_ => delete $opt{$_} } grep { exists $opt{$_} } keys %FANCY_OPTION;
-    %fancy = (color => 1, mode => q(light), colormap => {}, %fancy);
-    my $theme = $THEME{$fancy{mode}} or croak "Unknown mode: $fancy{mode}";
-    for my $label (keys %{$fancy{colormap}}) {
-        croak "Unknown color label: $label" if $label eq q(base) or not exists $theme->{$label};
+    $fancy{colormap} //= {};
+    if (defined $fancy{theme}) {
+        $THEME{$fancy{theme}} or croak "Unknown theme: $fancy{theme}";
     }
+    for my $label (keys %{$fancy{colormap}}) {
+        croak "Unknown color label: $label"
+            if $label eq q(base) or not exists $THEME{light}{$label};
+    }
+    $fancy{color} = defined $fancy{theme};
     $opt{quotes} //= q(none) if $fancy{color};
     my $self = $class->SUPER::new(%opt);
     $self->{FANCY} = \%fancy;
@@ -56,11 +61,11 @@ sub new {
 }
 
 # Color spec of $label in Term::ANSIColor::Concise notation, with
-# ${base} expanded to the base color of the mode.
+# ${base} expanded to the base color of the theme (light if none).
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
-    my $theme = $THEME{$fancy->{mode}};
+    my $theme = $THEME{$fancy->{theme} // 'light'};
     my $spec = $fancy->{colormap}{$label} // $theme->{$label};
     $spec =~ s/\$\{base\}/$theme->{base}/g;
     return $spec;
@@ -134,10 +139,6 @@ sub reformat {
 sub wrap {
     my $self = shift;
     local $_ = shift;
-    unless (/$wide/) {
-        my $output = $self->_wrap_like_pod_text($_);
-        return $output if defined $output;
-    }
     my $spaces = ' ' x $$self{MARGIN};
     my $width = $$self{opt_width} - $$self{MARGIN};
     if ($width <= 0) {
@@ -155,43 +156,6 @@ sub wrap {
     s/[ \t]+$// for @lines;
     my $output = join '', map { $spaces . $_ . "\n" } @lines;
     $output = $spaces unless @lines;
-    $output =~ s/\s+$/\n\n/;
-    return $output;
-}
-
-# Text without wide characters is folded at the same places as Pod::Text
-# does: compute them by Pod::Text::wrap on the text without escape
-# sequences, then cut the decorated text there with Text::ANSI::Fold,
-# which closes and reopens the attributes on each line.  Fold cuts by
-# display width, so the pieces are given in display width, and each
-# piece is checked against the layout.  Returns undef when the layout can
-# not be mapped back to the text, and the caller folds it by itself.
-sub _wrap_like_pod_text {
-    my ($self, $text) = @_;
-    return undef if $$self{opt_width} - $$self{MARGIN} <= 0;
-    my $plain = $self->strip_format($text);
-    my $spaces = ' ' x $$self{MARGIN};
-    my @content = map { s/^\Q$spaces\E//r } split /\n/, Pod::Text::wrap($self, $plain);
-    my ($pos, @expect) = (0);
-    for my $c (@content) {
-        # Pod::Text keeps leading white space in the first line.
-        my ($ws) = $pos ? substr($plain, $pos) =~ /^([ \t\n]*)/ : ('');
-        return undef if substr($plain, $pos + length $ws, length $c) ne $c;
-        push @expect, $ws, $c;
-        $pos += length($ws) + length($c);
-    }
-    my @widths = map { Text::VisualWidth::PP::width($_) } @expect;
-    my @pieces = Text::ANSI::Fold->new->text($text)->chops(width => \@widths);
-    return undef if @pieces != @expect;
-    for my $i (0 .. $#pieces) {
-        return undef if $self->strip_format($pieces[$i]) ne $expect[$i];
-    }
-    my @lines = @pieces[ grep { $_ % 2 } 0 .. $#pieces ];
-    # Build the output as Pod::Text::wrap does, with the rest of the
-    # text (trailing white space) after the last line.
-    my $output = join "\n", map { $spaces . $_ } @lines;
-    $output = $spaces unless @lines;
-    $output .= substr($plain, $pos);
     $output =~ s/\s+$/\n\n/;
     return $output;
 }
@@ -246,77 +210,81 @@ __END__
 
 =head1 NAME
 
-Pod::Text::Fancy - Convert POD to decorated text folded by display width
+Pod::Text::Fancy - Convert POD to text folded by display width
 
 =head1 SYNOPSIS
 
     perldoc -o fancy Some::Module
 
     PERLDOC="-o fancy" perldoc Some::Module
-    PERLDOC="-o fancy -w mode:dark" perldoc Some::Module
-    perldoc -o fancy -w colormap:head1=RD -w colormap:bold=R Some::Module
+    PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
+    perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
-    my $parser = Pod::Text::Fancy->new(width => 80, mode => 'dark');
+    my $parser = Pod::Text::Fancy->new(width => 80, theme => 'dark');
     $parser->parse_from_file('file.pod');
 
 =head1 DESCRIPTION
 
-B<Pod::Text::Fancy> is a subclass of L<Pod::Text> for reading POD on a
-terminal.  It does two things that Pod::Text and its subclasses
-L<Pod::Text::Termcap> and L<Pod::Text::Color> do not.
+B<Pod::Text::Fancy> is a subclass of L<Pod::Text> for reading POD
+written in Japanese and other languages with wide characters.
+
+By default, the output looks the same as that of Pod::Text, except for
+the following.
 
 =over 4
 
 =item Folding by display width
 
 Text is folded by L<Text::ANSI::Fold>, which counts the display width of
-wide characters (Japanese, Chinese, Korean) as two columns and ignores
-ANSI terminal sequences.  Japanese text is broken according to its line
-breaking rules: prohibited characters such as C<。> and C<」> are not
-placed at the start of a line, but hung at the end of the previous line.
-A hung line may exceed the given width by up to 4 columns.  The width is
-the desired length of a line, and the hung characters stick out of it
-like a period written in the margin of manuscript paper.
+wide characters (Japanese, Chinese, Korean) as two columns.  Japanese
+text is broken according to its line breaking rules: prohibited
+characters such as C<。> and C<」> are not placed at the start of a
+line, but hung at the end of the previous line.  A hung line may exceed
+the given width by up to 4 columns.  The width is the desired length of
+a line, and the hung characters stick out of it like a period written in
+the margin of manuscript paper.
+
+=item Line breaks between wide characters
 
 Line breaks in the source between two wide characters are removed,
 instead of being turned into a space.
 
-A paragraph without wide characters is folded at exactly the same
-places as Pod::Text does, decorated or not, and Japanese line breaking
-is not applied to it.
+=item Width of item tags
 
-=item Decoration
-
-Headings, C<BE<lt>E<gt>>, C<IE<lt>E<gt>>, C<CE<lt>E<gt>>,
-C<FE<lt>E<gt>> and verbatim paragraphs are colored with
-L<Term::ANSIColor::Concise>.  The default colors follow those of
-L<App::mdee>.  Since C<CE<lt>E<gt>> text is colored, the quotes around
-it are omitted by default.
+The tag of C<=item> is measured by display width.
 
 =back
 
-With C<color> disabled, a document without wide characters is
-formatted the same as by Pod::Text.
+=head2 Decoration
+
+When a theme is given, headings, C<BE<lt>E<gt>>, C<IE<lt>E<gt>>,
+C<CE<lt>E<gt>>, C<FE<lt>E<gt>> and verbatim paragraphs are colored
+with L<Term::ANSIColor::Concise>.  The colors follow those of
+L<App::mdee>.  Since C<CE<lt>E<gt>> text is colored, the quotes around
+it are omitted by default.
 
 =head1 OPTIONS
 
 In addition to the options of L<Pod::Text>, the following are accepted.
-With L<perldoc>, give them by the B<-w> option, as in C<-w mode:dark>.
+With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 
 =over 4
 
-=item B<mode> => C<light> | C<dark>
+=item B<theme> => C<light> | C<dark>
 
-Color theme for light or dark terminal background.  Default is
-C<light>.
+Decorate the output with the theme for light or dark terminal
+background.  Without a theme, the output is not decorated.  An unknown
+theme is an error.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
 
-Override the color of each label, in L<Term::ANSIColor::Concise>
-notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
-be repeated.  In a spec, C<${base}> is the base color of the theme:
-C<< <RoyalBlue>=y25 >> for light and C<< <RoyalBlue>=y80 >> for dark.
+Override the color of each label of the theme, in
+L<Term::ANSIColor::Concise> notation.  With perldoc, give
+C<-w colormap:I<label>=I<spec>>, which can be repeated.  In a spec,
+C<${base}> is the base color of the theme: C<< <RoyalBlue>=y25 >> for
+light and C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an
+error.
 
     label      light                dark
     -----      -----                ----
@@ -330,17 +298,9 @@ C<< <RoyalBlue>=y25 >> for light and C<< <RoyalBlue>=y80 >> for dark.
     file       I                    I
     verbatim   /L24;E               /L03;E
 
-An unknown label or mode is an error.
-
-=item B<color> => 0 | 1
-
-Decorate the output or not.  Default is 1.  With 0, formatting falls
-back to Pod::Text: no escape sequences, and C<*italic*> and quoted
-C<"code">.
-
 =item B<quotes>
 
-Same as Pod::Text, but the default is C<none> when decorated.
+Same as Pod::Text, but the default is C<none> when a theme is given.
 
 =back
 
@@ -361,9 +321,21 @@ much.
 
 =head1 BUGS
 
-With C<perldoc -o fancy -d file>, the output file includes escape
-sequences when perldoc runs on a terminal, as with
-L<Pod::Perldoc::ToTerm>.  Use C<-w color:0>.
+All text is folded by L<Text::ANSI::Fold>, so the output for text
+without wide characters may differ from that of Pod::Text:
+
+=over 4
+
+=item * A line may break after a non-breaking space made by
+C<SE<lt>E<gt>> or C<CE<lt>E<gt>>.
+
+=item * Japanese line breaking rules also apply to ASCII punctuation,
+so C<%hash> or C<:name> may be split, and a line may exceed the width.
+
+=item * Words in scripts other than ASCII and Latin, such as Cyrillic,
+may be split in the middle.
+
+=back
 
 Verbatim paragraphs are not folded, as in Pod::Text.
 

@@ -3,10 +3,9 @@ Revision history for Perl extension Pod-Text-Fancy
 {{$NEXT}}
 
     - First release.
-    - Pod::Text::Fancy: fold by display width with Text::ANSI::Fold,
-      decorate with Term::ANSIColor::Concise (light/dark themes,
-      colormap).  Paragraphs without wide characters are folded at the
-      same places as Pod::Text.
+    - Pod::Text::Fancy: fold by display width with Japanese line
+      breaking by Text::ANSI::Fold.  Decorate with
+      Term::ANSIColor::Concise when a theme (light or dark) is given.
     - Pod::Perldoc::ToFancy: for perldoc -o fancy.
     - Require Pod::Text 4.14: the test suite passes with podlators
       4.14, 5.01 and 6.1.1.  Older versions are not tested.

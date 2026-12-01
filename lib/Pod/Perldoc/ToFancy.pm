@@ -21,8 +21,7 @@ sub indent   { shift->_perldoc_elem('indent'  , @_) }
 sub loose    { shift->_perldoc_elem('loose'   , @_) }
 sub quotes   { shift->_perldoc_elem('quotes'  , @_) }
 sub sentence { shift->_perldoc_elem('sentence', @_) }
-sub mode     { shift->_perldoc_elem('mode'    , @_) }
-sub color    { shift->_perldoc_elem('_color'  , @_) }
+sub theme    { shift->_perldoc_elem('_theme'  , @_) }
 
 # -w colormap:label=spec, repeatable.
 sub colormap {
@@ -46,24 +45,19 @@ sub width {
         || $self->_get_default_width;
 }
 
-sub use_color {
+# A theme turns on decoration, unless NO_COLOR is set (no-color.org).
+sub _theme_to_use {
     my $self = shift;
-    my $color = $self->{_color};
-    return $color ? 1 : 0 if defined $color;
-    return 0 if defined $ENV{NO_COLOR} and $ENV{NO_COLOR} ne '';
-    return 0 if !$ENV{TERM} or $ENV{TERM} eq 'dumb';
-    return 0 unless $self->_stdout_is_tty;
-    return 1;
+    return undef if defined $ENV{NO_COLOR} and $ENV{NO_COLOR} ne '';
+    return $self->{_theme};
 }
-
-sub _stdout_is_tty { -t STDOUT }
 
 # Options passed to Pod::Text::Fancy->new.
 sub fancy_options {
     my $self = shift;
     my %opt = map { $_ => $self->{$_} } grep { !/^_/ } keys %$self;
     $opt{width} = $self->width;
-    $opt{color} = $self->use_color;
+    $opt{theme} = $self->_theme_to_use;
     $opt{colormap} = { %{ $self->{_colormap} // {} } };
     return \%opt;
 }
@@ -154,19 +148,10 @@ are a physical limit, so room for them is reserved.
 
 =head2 Decoration
 
-The output is decorated unless one of the following is true.  An
-explicit C<-w color:0> or C<-w color:1> takes precedence over all of
-them.
-
-=over 4
-
-=item * C<NO_COLOR> environment variable is set and not empty
-
-=item * C<TERM> is not set, or is C<dumb>
-
-=item * Standard output is not a terminal
-
-=back
+The output is decorated only when a theme is given, as in
+C<-w theme:dark>.  Then it is decorated even when the output is not a
+terminal, unless the C<NO_COLOR> environment variable is set to a
+non-empty value.
 
 When the pager is B<less> or B<more>, C<-R> is set in C<LESS> or
 C<MORE> unless it is already defined.
@@ -175,7 +160,7 @@ C<MORE> unless it is already defined.
 
 C<-w> accepts the options of L<Pod::Text> (C<alt>, C<indent>, C<loose>,
 C<quotes>, C<sentence>, C<width>) and of L<Pod::Text::Fancy>
-(C<mode>, C<color>, C<colormap>).  C<colormap> takes
+(C<theme>, C<colormap>).  C<colormap> takes
 C<I<label>=I<spec>> and can be repeated.
 
 =head1 SEE ALSO

@@ -4,11 +4,9 @@ use Test::More 0.98;
 use Pod::Perldoc::ToFancy;
 
 my $stty = '';
-our $tty = 1;
 {
     no warnings 'redefine';
     *Pod::Perldoc::ToFancy::_get_stty = sub { $stty };
-    *Pod::Perldoc::ToFancy::_stdout_is_tty = sub { $tty };
 }
 
 sub fresh { Pod::Perldoc::ToFancy->new }
@@ -38,27 +36,19 @@ subtest 'colormap' => sub {
     is_deeply $f->fancy_options->{colormap}, { head1 => 'RD', bold => 'R' }, 'accumulated';
 };
 
-subtest 'color decision' => sub {
+subtest 'theme and NO_COLOR' => sub {
     local %ENV = %ENV;
     delete $ENV{NO_COLOR};
-    $ENV{TERM} = 'xterm-256color';
-    $tty = 1;
-    is fresh->use_color, 1, 'terminal';
-    { local $ENV{NO_COLOR} = 1;  is fresh->use_color, 0, 'NO_COLOR' }
-    { local $ENV{NO_COLOR} = ''; is fresh->use_color, 1, 'empty NO_COLOR is ignored' }
-    { local $ENV{TERM} = 'dumb'; is fresh->use_color, 0, 'TERM=dumb' }
-    { delete local $ENV{TERM};   is fresh->use_color, 0, 'no TERM' }
-    { local $tty = 0;            is fresh->use_color, 0, 'not a terminal' }
+    is fresh->fancy_options->{theme}, undef, 'no theme by default';
+    my $f = fresh;
+    $f->theme('dark');
+    is $f->fancy_options->{theme}, 'dark', 'theme is passed';
     {
-        local $ENV{NO_COLOR} = 1;
-        my $f = fresh;
-        $f->color(1);
-        is $f->use_color, 1, 'explicit color wins';
-        $f = fresh;
-        $f->color(0);
-        local $ENV{NO_COLOR};
-        is $f->use_color, 0, 'explicit color 0';
+        local $ENV{TERM} = 'dumb';
+        is $f->fancy_options->{theme}, 'dark', 'decorated even with TERM=dumb';
     }
+    { local $ENV{NO_COLOR} = 1;  is $f->fancy_options->{theme}, undef, 'NO_COLOR disables the theme' }
+    { local $ENV{NO_COLOR} = ''; is $f->fancy_options->{theme}, 'dark', 'empty NO_COLOR is ignored' }
 };
 
 done_testing;
