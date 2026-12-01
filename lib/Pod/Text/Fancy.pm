@@ -162,25 +162,36 @@ sub wrap {
 # Text without wide characters is folded at the same places as Pod::Text
 # does: compute them by Pod::Text::wrap on the text without escape
 # sequences, then cut the decorated text there with Text::ANSI::Fold,
-# which closes and reopens the attributes on each line.  Returns undef
-# when the layout can not be mapped back to the text.
+# which closes and reopens the attributes on each line.  Fold cuts by
+# display width, so the pieces are given in display width, and each
+# piece is checked against the layout.  Returns undef when the layout can
+# not be mapped back to the text, and the caller folds it by itself.
 sub _wrap_like_pod_text {
     my ($self, $text) = @_;
     return undef if $$self{opt_width} - $$self{MARGIN} <= 0;
     my $plain = $self->strip_format($text);
     my $spaces = ' ' x $$self{MARGIN};
     my @content = map { s/^\Q$spaces\E//r } split /\n/, Pod::Text::wrap($self, $plain);
-    my ($pos, @widths) = (0);
+    my ($pos, @expect) = (0);
     for my $c (@content) {
-        my ($ws) = substr($plain, $pos) =~ /^([ \t\n]*)/;
+        # Pod::Text keeps leading white space in the first line.
+        my ($ws) = $pos ? substr($plain, $pos) =~ /^([ \t\n]*)/ : ('');
         return undef if substr($plain, $pos + length $ws, length $c) ne $c;
-        push @widths, length $ws, length $c;
+        push @expect, $ws, $c;
         $pos += length($ws) + length($c);
     }
+    my @widths = map { Text::VisualWidth::PP::width($_) } @expect;
     my @pieces = Text::ANSI::Fold->new->text($text)->chops(width => \@widths);
+    return undef if @pieces != @expect;
+    for my $i (0 .. $#pieces) {
+        return undef if $self->strip_format($pieces[$i]) ne $expect[$i];
+    }
     my @lines = @pieces[ grep { $_ % 2 } 0 .. $#pieces ];
-    my $output = join '', map { $spaces . $_ . "\n" } @lines;
+    # Build the output as Pod::Text::wrap does, with the rest of the
+    # text (trailing white space) after the last line.
+    my $output = join "\n", map { $spaces . $_ } @lines;
     $output = $spaces unless @lines;
+    $output .= substr($plain, $pos);
     $output =~ s/\s+$/\n\n/;
     return $output;
 }

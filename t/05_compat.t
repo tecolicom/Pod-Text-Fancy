@@ -96,4 +96,33 @@ subtest 'wide item tag that fits' => sub {
     }
 };
 
+
+
+subtest 'no characters lost with zero-width and combining characters' => sub {
+    my $pod = "=encoding utf8\n\n=pod\n\n"
+        . "Cafe\x{301} cre\x{300}me bru\x{302}le\x{301}e, a\x{200B}b zero width, "
+        . "\x{0E2A}\x{0E27}\x{0E31}\x{0E2A}\x{0E14}\x{0E35} Thai words here and "
+        . "\x{0928}\x{092E}\x{0938}\x{094D}\x{0924}\x{0947} Devanagari again "
+        . "B<bold Cafe\x{301} text> more.\n\n=cut\n";
+    (my $want = $pod) =~ s/^=.*\n//mg;
+    $want =~ s/B<(.*?)>/$1/;
+    $want =~ s/\s+//g;
+    for my $color (0, 1) {
+        for my $w (20 .. 50) {
+            (my $got = plain(render_string('Pod::Text::Fancy',
+                { width => $w, color => $color }, $pod))) =~ s/\s+//g;
+            is $got, $want, "width $w color $color" or last;
+        }
+    }
+};
+
+subtest 'paragraph starting with a space' => sub {
+    my $p = Pod::Text::Fancy->new(width => 30, color => 0);
+    $p->{MARGIN} = 4;
+    my $text = ' (likewise between the relational operators that were described)';
+    my $out = $p->_wrap_like_pod_text($text);
+    ok defined $out, 'mapped to the Pod::Text layout';
+    is $out, Pod::Text::wrap($p, $text), 'same as Pod::Text';
+};
+
 done_testing;
