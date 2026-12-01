@@ -7,7 +7,7 @@ Revision history for Perl extension Pod-Text-Fancy
       breaking by Text::ANSI::Fold.  Decorate by a theme: bold
       (default, like Pod::Text::Termcap), light and dark (colors by
       Term::ANSIColor::Concise), pandoc (colors of pandoc ANSI
-      output, except red), or none.  L<> text is decorated by label
+      output, without red), or none.  L<> text is decorated by label
       link.
     - Pod::Perldoc::ToFancy: for perldoc -o fancy.
     - Require Pod::Text 4.14: the test suite passes with podlators

@@ -33,7 +33,7 @@ subtest 'theme' => sub {
 subtest 'pandoc theme' => sub {
     my $p = Pod::Text::Fancy->new(theme => 'pandoc');
     my %want = (head1 => 'D', head2 => 'D', head3 => 'I', head4 => 'I',
-                bold => 'D', italic => 'I', code => '', file => '',
+                bold => 'D', italic => 'I', code => 'K/W', file => '',
                 verbatim => '', link => 'CU');
     is $p->color_spec($_), $want{$_}, "pandoc $_" for sort keys %want;
 };
@@ -107,7 +107,7 @@ subtest 'quotes' => sub {
     unlike $run->(theme => 'light'), qr/"foo"/, 'no quotes when decorated';
     like $run->(), qr/"foo"/, 'quotes by default';
     like $run->(theme => 'none'), qr/"foo"/, 'quotes with theme none';
-    like $run->(theme => 'pandoc'), qr/"foo"/, 'quotes with theme pandoc';
+    unlike $run->(theme => 'pandoc'), qr/"foo"/, 'no quotes with theme pandoc';
     like $run->(theme => 'light', quotes => "''"), qr/'foo'/, 'explicit quotes are kept';
 };
 
