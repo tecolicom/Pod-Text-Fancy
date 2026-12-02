@@ -433,11 +433,12 @@ this option.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
 
-Override the decoration of each label, in L<Term::ANSIColor::Concise>
-notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
-be repeated.  An empty spec means no decoration.  In a spec, C<${base}>
-is the base color, and C<${tint}> is the background made from it.  An
-unknown label is an error.  Theme C<none> ignores the colormap.
+Override the decoration of each label.  I<spec> is explained in
+L</COLOR SPEC>.  With perldoc, give C<-w colormap:I<label>=I<spec>>,
+which can be repeated.  An empty spec means no decoration.  An unknown
+label is an error.  Theme C<none> ignores the colormap.
+
+These are the specs of the themes:
 
     label      quiet   light                dark
     -----      -----   -----                ----
@@ -475,6 +476,46 @@ Same as Pod::Text, but the default is C<none> with the themes other
 than C<none>, which decorate C<CE<lt>E<gt>> text.
 
 =back
+
+=head1 COLOR SPEC
+
+Decoration is written in the notation of L<Term::ANSIColor::Concise>.
+This is the part of it used in the themes:
+
+    D  I  U         bold, italic, underline
+    R  G  B  K ...  red, green, blue, black ...
+    L00 .. L25      gray scale from black to white
+    <Coral>         color name
+    /               the color after it is for the background
+    _               the color after it is for the underline
+    E               paint the background to the end of line
+    ;               separator, does nothing
+
+In addition, these are replaced by the colors of the theme:
+
+    ${base}         base color
+    ${tint}         background color made from the base color
+
+A color name and C<${base}> can be adjusted by modifiers after it:
+
+    =y50            set luminance (perceived brightness) to 50
+    =l97            set lightness to 97; 0 is black and 100 is white
+    =s100           set saturation to 100; 0 is gray
+    *s50            multiply saturation by 50%
+
+Modifiers are applied from left to right.  So these specs are read as:
+
+    ${base}D            bold, in the base color
+    U_${base}           underline in the base color
+    /${tint};E          on the tint, painted to the end of line
+    K/${base}*s50=l97   black, on the base color with a half of
+                        saturation and the lightness of 97, that is
+                        almost white with a slight hue of it
+
+On the command line, quote them from the shell:
+
+    perldoc -o fancy -w 'colormap:head1=${base}DU' Some::Module
+    perldoc -o fancy -w 'colormap:wall=K/<Coral>*s50=l95' Some::Module
 
 =head1 METHODS
 
