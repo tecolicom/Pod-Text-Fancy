@@ -52,7 +52,7 @@ It differs from Pod::Text in the following.
     `C<>` text and verbatim paragraphs are on light gray, and links
     are underlined.
     Themes `light` and `dark`, for light and dark terminals, color
-    headings with shades of a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and use a gray
+    headings with a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and use a gray
     background that suits the terminal.
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
@@ -69,10 +69,9 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
 - **base** => _color_
 
-    Base color of themes `light` and `dark`, from which the colors of
-    headings are made.  Default is `RoyalBlue`.  A color name, such as
-    `Coral`, is adjusted to the brightness for the theme (`=y25` for light
-    and `=y80` for dark).  Anything else, such as `<Coral>=y40`, is used
+    Base color of themes `light` and `dark`, used for headings.  Default is `RoyalBlue`.  A color name, such as
+    `Coral`, is adjusted to the brightness for the theme (`=y45` for light
+    and `=y65` for dark).  Anything else, such as `<Coral>=y40`, is used
     as is in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  An invalid color is an
     error.
 
@@ -90,9 +89,9 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         label      quiet   light                dark
         -----      -----   -----                ----
         head1      D       ${base}D             ${base}D
-        head2      D       ${base}+y20D         ${base}-y15D
-        head3      I       ${base}+y20          ${base}-y15
-        head4      I       ${base}+y20I         ${base}-y15I
+        head2      D       ${base}D             ${base}D
+        head3      I       ${base}              ${base}
+        head4      I       ${base}I             ${base}I
         bold       D       D                    D
         italic     I       I                    I
         code       K/L23   L00/L23              L25/L05

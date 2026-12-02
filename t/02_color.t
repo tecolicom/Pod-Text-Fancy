@@ -24,8 +24,8 @@ subtest 'theme' => sub {
     is +Pod::Text::Fancy->new->color_spec('head1'), 'D', 'quiet theme by default';
     is +Pod::Text::Fancy->new->color_spec('italic'), 'I', 'italic is italic';
     is +Pod::Text::Fancy->new->color_spec('code'), 'K/L23', 'code is on gray';
-    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), '<RoyalBlue>=y25D', 'light head1';
-    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), '<RoyalBlue>=y80D', 'dark head1';
+    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), '<RoyalBlue>=y45D', 'light head1';
+    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), '<RoyalBlue>=y65D', 'dark head1';
     for my $theme (qw(light dark)) {
         my $p = Pod::Text::Fancy->new(theme => $theme);
         unlike $p->color_spec("head$_"), qr{/|E}, "$theme head$_ has no background" for 1 .. 4;
@@ -69,8 +69,8 @@ subtest 'colormap' => sub {
 
 subtest 'base color' => sub {
     my $spec = sub { my $label = shift; Pod::Text::Fancy->new(@_)->color_spec($label) };
-    is $spec->('head1', theme => 'light', base => 'Coral'), '<Coral>=y25D', 'name with light';
-    is $spec->('head2', theme => 'dark', base => 'Coral'), '<Coral>=y80-y15D', 'name with dark';
+    is $spec->('head1', theme => 'light', base => 'Coral'), '<Coral>=y45D', 'name with light';
+    is $spec->('head2', theme => 'dark', base => 'Coral'), '<Coral>=y65D', 'name with dark';
     is $spec->('head1', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40D', 'spec is used as is';
     is $spec->('code', theme => 'light', base => 'Coral'), 'L00/L23', 'others are not changed';
     is $spec->('head1', base => 'Coral'), 'D', 'quiet does not use base';

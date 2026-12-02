@@ -19,12 +19,12 @@ our %THEME = (
         quotes   => 1,
     },
     light => {
-        adjust   => q(=y25),
-        base     => q(<RoyalBlue>=y25),
+        adjust   => q(=y45),
+        base     => q(<RoyalBlue>=y45),
         head1    => q(${base}D),
-        head2    => q(${base}+y20D),
-        head3    => q(${base}+y20),
-        head4    => q(${base}+y20I),
+        head2    => q(${base}D),
+        head3    => q(${base}),
+        head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
         code     => q(L00/L23),
@@ -32,12 +32,12 @@ our %THEME = (
         verbatim => q(/L24;E),
     },
     dark => {
-        adjust   => q(=y80),
-        base     => q(<RoyalBlue>=y80),
+        adjust   => q(=y65),
+        base     => q(<RoyalBlue>=y65),
         head1    => q(${base}D),
-        head2    => q(${base}-y15D),
-        head3    => q(${base}-y15),
-        head4    => q(${base}-y15I),
+        head2    => q(${base}D),
+        head3    => q(${base}),
+        head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
         code     => q(L25/L05),
@@ -312,7 +312,7 @@ C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
 C<CE<lt>E<gt>> text and verbatim paragraphs are on light gray, and links
 are underlined.
 Themes C<light> and C<dark>, for light and dark terminals, color
-headings with shades of a base color, like L<App::mdee>, and use a gray
+headings with a base color, like L<App::mdee>, and use a gray
 background that suits the terminal.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
@@ -333,10 +333,9 @@ error.
 
 =item B<base> => I<color>
 
-Base color of themes C<light> and C<dark>, from which the colors of
-headings are made.  Default is C<RoyalBlue>.  A color name, such as
-C<Coral>, is adjusted to the brightness for the theme (C<=y25> for light
-and C<=y80> for dark).  Anything else, such as C<< <Coral>=y40 >>, is used
+Base color of themes C<light> and C<dark>, used for headings.  Default is C<RoyalBlue>.  A color name, such as
+C<Coral>, is adjusted to the brightness for the theme (C<=y45> for light
+and C<=y65> for dark).  Anything else, such as C<< <Coral>=y40 >>, is used
 as is in L<Term::ANSIColor::Concise> notation.  An invalid color is an
 error.
 
@@ -354,9 +353,9 @@ ignores the colormap.
     label      quiet   light                dark
     -----      -----   -----                ----
     head1      D       ${base}D             ${base}D
-    head2      D       ${base}+y20D         ${base}-y15D
-    head3      I       ${base}+y20          ${base}-y15
-    head4      I       ${base}+y20I         ${base}-y15I
+    head2      D       ${base}D             ${base}D
+    head3      I       ${base}              ${base}
+    head4      I       ${base}I             ${base}I
     bold       D       D                    D
     italic     I       I                    I
     code       K/L23   L00/L23              L25/L05
