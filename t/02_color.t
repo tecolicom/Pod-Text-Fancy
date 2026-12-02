@@ -63,6 +63,22 @@ subtest 'colormap' => sub {
     ok !eval { Pod::Text::Fancy->new(theme => 'bold'); 1 }, 'no theme bold';
 };
 
+subtest 'base color' => sub {
+    my $spec = sub { my $label = shift; Pod::Text::Fancy->new(@_)->color_spec($label) };
+    is $spec->('head1', theme => 'light', base => 'Coral'), 'L25D/<Coral>=y25;E', 'name with light';
+    is $spec->('head2', theme => 'dark', base => 'Coral'), 'L00D/<Coral>=y80-y15;E', 'name with dark';
+    is $spec->('head4', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40UD', 'spec is used as is';
+    is $spec->('code', theme => 'light', base => 'Coral'), 'L00/L23', 'others are not changed';
+    is $spec->('head1', base => 'Coral'), 'D', 'quiet does not use base';
+    is $spec->('head1', base => 'Coral', colormap => { head1 => '${base}D' }), '<Coral>D', 'base in colormap with quiet';
+    is $spec->('head1', colormap => { head1 => '${base}D' }), 'D', 'quiet has no base by default';
+    ok !eval { Pod::Text::Fancy->new(theme => 'light', base => 'NoSuchColor'); 1 }, 'unknown color croaks';
+    like $@, qr/base color.*NoSuchColor/, 'error names the color';
+    my $out = render('Pod::Text::Fancy', { width => 40, theme => 'light', base => 'Coral' }, 't/data/ja.pod');
+    is plain($out), plain(render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod')), 'same text';
+    isnt $out, render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod'), 'different color';
+};
+
 my $ja = render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod');
 
 subtest 'decorated' => sub {

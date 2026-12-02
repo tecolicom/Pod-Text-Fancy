@@ -38,6 +38,13 @@ subtest 'colormap' => sub {
     is_deeply $f->fancy_options->{colormap}, { head1 => 'RD', bold => 'R' }, 'accumulated';
 };
 
+subtest 'base' => sub {
+    ok !exists fresh->fancy_options->{base}, 'no base by default';
+    my $f = fresh;
+    $f->base('Coral');
+    is $f->fancy_options->{base}, 'Coral', 'base is passed';
+};
+
 subtest 'theme' => sub {
     local %ENV = %ENV;
     delete $ENV{NO_COLOR};

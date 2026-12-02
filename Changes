@@ -5,8 +5,9 @@ Revision history for Perl extension Pod-Text-Fancy
     - First release.
     - Pod::Text::Fancy: fold by display width with Japanese line
       breaking by Text::ANSI::Fold.  Decorate by a theme: quiet
-      (default, attributes and gray only), light and dark (colors by
-      Term::ANSIColor::Concise), or none.
+      (default, attributes and gray only), light and dark (colors
+      made from a base color, which can be changed by option base), or
+      none.
     - Pod::Perldoc::ToFancy: for perldoc -o fancy.
     - Require Pod::Text 4.14: the test suite passes with podlators
       4.14, 5.01 and 6.1.1.  Older versions are not tested.

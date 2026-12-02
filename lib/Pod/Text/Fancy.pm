@@ -13,11 +13,13 @@ use Term::ANSIColor::Concise qw(ansi_color);
 
 # quotes: keep the quotes around C<> text.  An empty or missing spec
 # means not decorated.
+# adjust: added to the base color given by name.
 our %THEME = (
     none => {
         quotes   => 1,
     },
     light => {
+        adjust   => q(=y25),
         base     => q(<RoyalBlue>=y25),
         head1    => q(L25D/${base};E),
         head2    => q(L25D/${base}+y20;E),
@@ -30,6 +32,7 @@ our %THEME = (
         verbatim => q(/L24;E),
     },
     dark => {
+        adjust   => q(=y80),
         base     => q(<RoyalBlue>=y80),
         head1    => q(L00D/${base};E),
         head2    => q(L00D/${base}-y15;E),
@@ -54,7 +57,7 @@ our %THEME = (
     },
 );
 
-my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap);
+my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap base);
 
 my %LABEL = map { $_ => 1 }
     qw(head1 head2 head3 head4 bold italic code file verbatim link);
@@ -70,6 +73,14 @@ sub new {
     for my $label (keys %{$fancy{colormap}}) {
         croak "Unknown color label: $label" unless $LABEL{$label};
     }
+    if (defined $fancy{base}) {
+        $fancy{base} = "<$fancy{base}>" . ($theme->{adjust} // q())
+            if $fancy{base} =~ /\A[A-Za-z]\w*\z/;
+        eval { ansi_color($fancy{base}, q(x)); 1 }
+            or croak "Invalid base color: $fancy{base}";
+    } else {
+        $fancy{base} = $theme->{base} // q();
+    }
     $fancy{color} = $fancy{theme} ne q(none);
     $opt{quotes} //= q(none) unless $theme->{quotes};
     my $self = $class->SUPER::new(%opt);
@@ -78,14 +89,14 @@ sub new {
 }
 
 # Color spec of $label in Term::ANSIColor::Concise notation, with
-# ${base} expanded to the base color of the theme.  Empty if $label is
+# ${base} expanded to the base color.  Empty if $label is
 # not decorated.
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
     my $theme = $THEME{$fancy->{theme}};
     my $spec = $fancy->{colormap}{$label} // $theme->{$label} // q();
-    $spec =~ s/\$\{base\}/$theme->{base}/g if defined $theme->{base};
+    $spec =~ s/\$\{base\}/$fancy->{base}/g;
     return $spec;
 }
 
@@ -255,6 +266,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy" perldoc Some::Module
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
+    perldoc -o fancy -w theme:light -w base:Coral Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -315,14 +327,25 @@ With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 Theme of decoration.  Default is C<quiet>.  An unknown theme is an
 error.
 
+=item B<base> => I<color>
+
+Base color of themes C<light> and C<dark>, from which the colors of
+headings are made.  Default is C<RoyalBlue>.  A color name, such as
+C<Coral>, is adjusted to the brightness for the theme (C<=y25> for light
+and C<=y80> for dark).  Anything else, such as C<< <Coral>=y40 >>, is used
+as is in L<Term::ANSIColor::Concise> notation.  An invalid color is an
+error.
+
+Theme C<quiet> does not use the base color, but C<${base}> can be used in
+B<colormap>, where a color name is not adjusted.
+
 =item B<colormap> => { I<label> => I<spec>, ... }
 
 Override the decoration of each label, in L<Term::ANSIColor::Concise>
 notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
 be repeated.  An empty spec means no decoration.  In a spec, C<${base}>
-is the base color of the theme: C<< <RoyalBlue>=y25 >> for light and
-C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an error.
-Theme C<none> ignores the colormap.
+is the base color.  An unknown label is an error.  Theme C<none>
+ignores the colormap.
 
     label      quiet   light                dark
     -----      -----   -----                ----

@@ -10,6 +10,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy" perldoc Some::Module
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
+    perldoc -o fancy -w theme:light -w base:Coral Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -64,14 +65,25 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     Theme of decoration.  Default is `quiet`.  An unknown theme is an
     error.
 
+- **base** => _color_
+
+    Base color of themes `light` and `dark`, from which the colors of
+    headings are made.  Default is `RoyalBlue`.  A color name, such as
+    `Coral`, is adjusted to the brightness for the theme (`=y25` for light
+    and `=y80` for dark).  Anything else, such as `<Coral>=y40`, is used
+    as is in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  An invalid color is an
+    error.
+
+    Theme `quiet` does not use the base color, but `${base}` can be used in
+    **colormap**, where a color name is not adjusted.
+
 - **colormap** => { _label_ => _spec_, ... }
 
     Override the decoration of each label, in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise)
     notation.  With perldoc, give `-w colormap:_label_=_spec_`, which can
     be repeated.  An empty spec means no decoration.  In a spec, `${base}`
-    is the base color of the theme: `<RoyalBlue>=y25` for light and
-    `<RoyalBlue>=y80` for dark.  An unknown label is an error.
-    Theme `none` ignores the colormap.
+    is the base color.  An unknown label is an error.  Theme `none`
+    ignores the colormap.
 
         label      quiet   light                dark
         -----      -----   -----                ----
