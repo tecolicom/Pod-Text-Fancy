@@ -17,15 +17,6 @@ our %THEME = (
     none => {
         quotes   => 1,
     },
-    bold => {
-        quotes   => 1,
-        head1    => q(D),
-        head2    => q(D),
-        head3    => q(D),
-        head4    => q(D),
-        bold     => q(D),
-        italic   => q(U),
-    },
     light => {
         base     => q(<RoyalBlue>=y25),
         head1    => q(L25D/${base};E),
@@ -305,9 +296,7 @@ The output is decorated by a theme.  The default theme C<quiet> uses
 no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
 C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
 C<CE<lt>E<gt>> text is on light gray, and links are underlined.
-Theme C<bold> makes headings and C<BE<lt>E<gt>> text bold and
-C<IE<lt>E<gt>> text underlined, like L<Pod::Text::Termcap>.  Themes
-C<light> and C<dark> color the text with
+Themes C<light> and C<dark> color the text with
 L<Term::ANSIColor::Concise>, following the colors of L<App::mdee>.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
@@ -321,7 +310,7 @@ With L<perldoc>, give them by the B<-w> option, as in C<-w theme:dark>.
 
 =over 4
 
-=item B<theme> => C<quiet> | C<bold> | C<light> | C<dark> | C<none>
+=item B<theme> => C<quiet> | C<light> | C<dark> | C<none>
 
 Theme of decoration.  Default is C<quiet>.  An unknown theme is an
 error.
@@ -335,25 +324,25 @@ is the base color of the theme: C<< <RoyalBlue>=y25 >> for light and
 C<< <RoyalBlue>=y80 >> for dark.  An unknown label is an error.
 Theme C<none> ignores the colormap.
 
-    label      bold   light                dark                 quiet
-    -----      ----   -----                ----                 -----
-    head1      D      L25D/${base};E       L00D/${base};E       D
-    head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
-    head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
-    head4      D      ${base}UD            ${base}UD            I
-    bold       D      D                    D                    D
-    italic     U      I                    I                    I
-    code              L00/L23              L25/L05              K/L23
-    file              I                    I
-    verbatim          /L24;E               /L03;E
-    link                                                        U
+    label      quiet   light                dark
+    -----      -----   -----                ----
+    head1      D       L25D/${base};E       L00D/${base};E
+    head2      D       L25D/${base}+y20;E   L00D/${base}-y15;E
+    head3      I       L25DN/${base}+y20    L00DN/${base}-y15
+    head4      I       ${base}UD            ${base}UD
+    bold       D       D                    D
+    italic     I       I                    I
+    code       K/L23   L00/L23              L25/L05
+    file               I                    I
+    verbatim           /L24;E               /L03;E
+    link       U
 
 C<link> is the text of C<LE<lt>E<gt>>.
 
 =item B<quotes>
 
-Same as Pod::Text, but the default is C<none> with themes C<light>,
-C<dark> and C<quiet>, which color C<CE<lt>E<gt>> text.
+Same as Pod::Text, but the default is C<none> with the themes other
+than C<none>, which decorate C<CE<lt>E<gt>> text.
 
 =back
 

@@ -24,7 +24,6 @@ subtest 'theme' => sub {
     is +Pod::Text::Fancy->new->color_spec('head1'), 'D', 'quiet theme by default';
     is +Pod::Text::Fancy->new->color_spec('italic'), 'I', 'italic is italic';
     is +Pod::Text::Fancy->new->color_spec('code'), 'K/L23', 'code is on gray';
-    is +Pod::Text::Fancy->new(theme => 'bold')->color_spec('italic'), 'U', 'bold italic is underlined';
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), 'L25D/<RoyalBlue>=y25;E', 'light head1';
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), 'L00D/<RoyalBlue>=y80;E', 'dark head1';
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/L23', 'light code';
@@ -51,8 +50,8 @@ subtest 'link' => sub {
     my $quiet = $run->();
     like $quiet, qr/(?:\e\[[\d;]*m)+Foo::Bar\e\[(?:0)?m/, 'link is decorated by default';
     like plain($quiet), qr/site <https:\/\/x.org\/>/, 'url text is kept';
-    unlike $run->(theme => 'bold'), qr/(?:\e\[[\d;]*m)+Foo/, 'link is not decorated with theme bold';
-    like $run->(theme => 'bold', colormap => { link => 'R' }), qr/\e\[31mFoo::Bar/, 'colormap link';
+    unlike $run->(theme => 'light'), qr/(?:\e\[[\d;]*m)+Foo/, 'link is not decorated with theme light';
+    like $run->(colormap => { link => 'R' }), qr/\e\[31mFoo::Bar/, 'colormap link';
     is plain($quiet), $run->(theme => 'none'), 'same text as theme none';
 };
 
@@ -61,6 +60,7 @@ subtest 'colormap' => sub {
     ok !eval { Pod::Text::Fancy->new(theme => 'light', colormap => { nosuch => 'R' }); 1 }, 'unknown label croaks';
     like $@, qr/nosuch/, 'error names the label';
     ok !eval { Pod::Text::Fancy->new(theme => 'nosuch'); 1 }, 'unknown theme croaks';
+    ok !eval { Pod::Text::Fancy->new(theme => 'bold'); 1 }, 'no theme bold';
 };
 
 my $ja = render('Pod::Text::Fancy', { width => 40, theme => 'light' }, 't/data/ja.pod');
@@ -69,11 +69,6 @@ subtest 'decorated' => sub {
     like $ja, qr/\e\[/, 'decorated with a theme';
     my $plain = render('Pod::Text::Fancy', { width => 40, theme => 'none' }, 't/data/ja.pod');
     unlike $plain, qr/\e\[/, 'not decorated with theme none';
-    my $bold = render('Pod::Text::Fancy', { width => 40, theme => 'bold' }, 't/data/ja.pod');
-    like $bold, qr/^\e\[1m名前/m, 'heading is bold with theme bold';
-    like $bold, qr/\e\[4m斜体の/, 'italic is underlined with theme bold';
-    like plain($bold), qr/"コード"/, 'code is quoted with theme bold';
-    unlike $bold, qr/\e\[[\d;]*m"?コード/, 'code is not decorated with theme bold';
     my $quiet = render('Pod::Text::Fancy', { width => 40 }, 't/data/ja.pod');
     like $quiet, qr/^\e\[1m名前/m, 'heading is bold by default';
     like $quiet, qr/\e\[3m斜体の/, 'italic is italic by default';
@@ -111,7 +106,6 @@ subtest 'quotes' => sub {
     };
     unlike $run->(theme => 'light'), qr/"foo"/, 'no quotes when decorated';
     unlike $run->(), qr/"foo"/, 'no quotes by default';
-    like $run->(theme => 'bold'), qr/"foo"/, 'quotes with theme bold';
     like $run->(theme => 'none'), qr/"foo"/, 'quotes with theme none';
     like $run->(theme => 'light', quotes => "''"), qr/'foo'/, 'explicit quotes are kept';
 };

@@ -38,7 +38,7 @@ subtest 'source newline next to decoration' => sub {
 subtest 'wide item tag that fits' => sub {
     my $pod = "=encoding utf8\n\n=over 8\n\n=item 名前\n\n短い。\n\n"
         . "=item B<名前>\n\n短い。\n\n=item C<foo>\n\n短い。\n\n=back\n\n=cut\n";
-    for my $theme ('none', 'bold', 'quiet', 'light') {
+    for my $theme ('none', 'quiet', 'light') {
         my $color = $theme;
         my $out;
         my @w = warnings_of(sub {
@@ -65,7 +65,7 @@ subtest 'no characters lost with zero-width and combining characters' => sub {
     (my $want = $pod) =~ s/^=.*\n//mg;
     $want =~ s/B<(.*?)>/$1/;
     $want =~ s/\s+//g;
-    for my $theme ('none', 'bold', 'quiet', 'light') {
+    for my $theme ('none', 'quiet', 'light') {
         for my $w (20 .. 50) {
             (my $got = plain(render_string('Pod::Text::Fancy',
                 { width => $w, theme => $theme }, $pod))) =~ s/\s+//g;

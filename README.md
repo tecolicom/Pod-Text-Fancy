@@ -49,9 +49,7 @@ It differs from Pod::Text in the following.
     no color: `=head1`, `=head2` and `B<>` text are bold,
     `=head3`, `=head4` and `I<>` text are italic,
     `C<>` text is on light gray, and links are underlined.
-    Theme `bold` makes headings and `B<>` text bold and
-    `I<>` text underlined, like [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap).  Themes
-    `light` and `dark` color the text with
+    Themes `light` and `dark` color the text with
     [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
@@ -61,7 +59,7 @@ It differs from Pod::Text in the following.
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
 With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option, as in `-w theme:dark`.
 
-- **theme** => `quiet` | `bold` | `light` | `dark` | `none`
+- **theme** => `quiet` | `light` | `dark` | `none`
 
     Theme of decoration.  Default is `quiet`.  An unknown theme is an
     error.
@@ -75,25 +73,25 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     `<RoyalBlue>=y80` for dark.  An unknown label is an error.
     Theme `none` ignores the colormap.
 
-        label      bold   light                dark                 quiet
-        -----      ----   -----                ----                 -----
-        head1      D      L25D/${base};E       L00D/${base};E       D
-        head2      D      L25D/${base}+y20;E   L00D/${base}-y15;E   D
-        head3      D      L25DN/${base}+y20    L00DN/${base}-y15    I
-        head4      D      ${base}UD            ${base}UD            I
-        bold       D      D                    D                    D
-        italic     U      I                    I                    I
-        code              L00/L23              L25/L05              K/L23
-        file              I                    I
-        verbatim          /L24;E               /L03;E
-        link                                                        U
+        label      quiet   light                dark
+        -----      -----   -----                ----
+        head1      D       L25D/${base};E       L00D/${base};E
+        head2      D       L25D/${base}+y20;E   L00D/${base}-y15;E
+        head3      I       L25DN/${base}+y20    L00DN/${base}-y15
+        head4      I       ${base}UD            ${base}UD
+        bold       D       D                    D
+        italic     I       I                    I
+        code       K/L23   L00/L23              L25/L05
+        file               I                    I
+        verbatim           /L24;E               /L03;E
+        link       U
 
     `link` is the text of `L<>`.
 
 - **quotes**
 
-    Same as Pod::Text, but the default is `none` with themes `light`,
-    `dark` and `quiet`, which color `C<>` text.
+    Same as Pod::Text, but the default is `none` with the themes other
+    than `none`, which decorate `C<>` text.
 
 # METHODS
 
