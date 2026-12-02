@@ -176,7 +176,7 @@ subtest 'verbatim' => sub {
     my @lines = split /\n/, $v;
     is scalar(@lines), 3, 'verbatim is not folded';
     ok balanced($_), "balanced: " . plain($_) for @lines;
-    like $lines[0], qr/^ {4}\e\[/, 'margin is not painted';
+    like $lines[0], qr/^ {7}\e\[/, 'margin and indent are not painted, except a column';
 };
 
 subtest 'blank lines in verbatim' => sub {
@@ -185,9 +185,41 @@ subtest 'blank lines in verbatim' => sub {
     $p->output_string(\$out);
     $p->parse_string_document("=pod\n\n  one\n\n  two\n\n\n  three\n\ntext\n\n=cut\n");
     my @lines = split /\n/, $out;
-    like $lines[$_], qr/^ {4}\e\[48;[\d;]+m\e\[K/, "line $_ is painted" for 0 .. 5;
+    like $lines[$_], qr/^ {5}\e\[48;[\d;]+m\e\[K/, "line $_ is painted" for 0 .. 5;
     is $lines[6], '', 'blank line after the paragraph is not painted';
     is plain($lines[7]), '    text', 'next paragraph';
+};
+
+subtest 'verbatim is painted from a column before its smallest indent' => sub {
+    my $run = sub {
+        my ($text, @opt) = @_;
+        my $p = Pod::Text::Fancy->new(theme => 'light', @opt);
+        my $out = '';
+        $p->output_string(\$out);
+        $p->parse_string_document("=pod\n\n$text\n\ntext\n\n=cut\n");
+        $out =~ s/\n\n {4}text\n.*//s;
+        $out;
+    };
+    # columns before the background, and the text on it
+    my $split = sub {
+        [ map { /^( *)\e\[48;[\d;]+m\e\[K(.*?)\e\[K\e\[m\z/ ? [ length $1, $2 ] : $_ } split /\n/, $run->(@_) ];
+    };
+    is_deeply $split->("    if (1) {\n        foo;\n    }"),
+        [ [ 7, ' if (1) {' ], [ 7, '     foo;' ], [ 7, ' }' ] ], 'common indent';
+    is_deeply $split->("      foo;\n  bar;"), [ [ 5, '     foo;' ], [ 5, ' bar;' ] ], 'first line is deeper';
+    is_deeply $split->(" foo\n  bar"), [ [ 4, ' foo' ], [ 4, '  bar' ] ], 'indent of a column';
+    is_deeply $split->(" foo\nbar"), [ [ 4, ' foo' ], [ 4, 'bar' ] ], 'a line without indent';
+    is_deeply $split->("\tfoo\n\t  bar"), [ [ 11, ' foo' ], [ 11, '   bar' ] ], 'tab';
+    is_deeply $split->("    foo\n\n  \n          \n    bar"),
+        [ [ 7, ' foo' ], [ 7, '' ], [ 7, '' ], [ 7, '       ' ], [ 7, ' bar' ] ], 'blank lines do not count';
+    my @w = warnings_of(sub {
+        my $nbsp = Encode::encode('UTF-8', "\x{a0}");
+        # Pod::Text prints it as a space.
+        is_deeply $split->("=encoding utf8\n\n  ${nbsp}foo"), [ [ 5, '  foo' ] ], 'no-break space is text';
+    });
+    is_deeply \@w, [], 'no warnings';
+    my $src = "    foo\n      bar\n    baz";
+    is plain($run->($src)), plain($run->($src, theme => 'none')), 'text does not move';
 };
 
 subtest 'same background for code and verbatim' => sub {
@@ -241,7 +273,7 @@ subtest 'wall background' => sub {
         my ($bg) = $on =~ /^(\e\[(?:30;)?48;[\d;]+m)/;
         unlike $on, qr/\e\[m(?!\Q$bg\E|$)/m, "$theme: background continues after decoration";
         my ($v) = grep /整形済みの段落/, split /\n/, $on;
-        like $v, qr/^\Q$bg\E {4}(\e\[(?:30;)?48;[\d;]+m)\e\[K.*落\e\[K\e\[m\z/, "$theme: verbatim keeps its own background";
+        like $v, qr/^\Q$bg\E {7}(\e\[(?:30;)?48;[\d;]+m)\e\[K.*落\e\[K\e\[m\z/, "$theme: verbatim keeps its own background";
     }
     my $map = render('Pod::Text::Fancy', { width => 40, colormap => { wall => '/L24' } }, $file);
     like $map, qr/^\e\[48;5;255m/, 'wall in colormap works alone';

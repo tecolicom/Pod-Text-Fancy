@@ -1,4 +1,4 @@
-
+[![Actions Status](https://github.com/tecolicom/Pod-Text-Fancy/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/tecolicom/Pod-Text-Fancy/actions?workflow=test) [![MetaCPAN Release](https://badge.fury.io/pl/Pod-Text-Fancy.svg)](https://metacpan.org/release/Pod-Text-Fancy)
 # NAME
 
 Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and decoration
@@ -61,6 +61,9 @@ It differs from Pod::Text in the following.
     color for headings, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and its tint for backgrounds.
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
+
+    The background of a verbatim paragraph starts one column before the
+    smallest indent of its lines.  The text is not moved.
 
 # OPTIONS
 

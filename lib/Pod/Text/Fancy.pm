@@ -7,6 +7,7 @@ our $VERSION = "0.01";
 use parent 'Pod::Text';
 
 use Carp;
+use List::Util qw(max min);
 use Text::ANSI::Fold qw(:constants);
 use Text::VisualWidth::PP ();
 use Term::ANSIColor::Concise qw(ansi_color ansi_color_24 ansi_code);
@@ -208,10 +209,14 @@ sub cmd_verbatim {
     return $self->SUPER::cmd_verbatim($attrs, $text) unless $self->_decorates(q(verbatim));
     $self->item if defined $$self{ITEM};
     return if $text =~ /^\s*$/;
-    my $margin = q( ) x $$self{MARGIN};
     $text =~ s/\s*$//;
-    # Paint blank lines too, not to break the background.
-    $text =~ s{^(.*)$}{$margin . $self->_paint(verbatim => $1)}mge;
+    # Paint from a column before the smallest indent of the paragraph.
+    # A verbatim paragraph is indented by at least a column, so there is
+    # always room for it.  Paint blank lines too, not to break the
+    # background.
+    my $indent = max(0, min(map { length } $text =~ /^(?!\h*$)( *)/mg) - 1);
+    my $margin = q( ) x ($$self{MARGIN} + $indent);
+    $text =~ s{^ {0,$indent}(.*)$}{$margin . $self->_paint(verbatim => $1)}mge;
     $self->output($text . "\n\n");
     return q();
 }
@@ -398,6 +403,9 @@ Themes C<light> and C<dark>, for light and dark terminals, use a base
 color for headings, like L<App::mdee>, and its tint for backgrounds.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
+
+The background of a verbatim paragraph starts one column before the
+smallest indent of its lines.  The text is not moved.
 
 =back
 
