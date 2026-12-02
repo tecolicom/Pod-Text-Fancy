@@ -224,7 +224,7 @@ All text is folded by [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI
 rules also apply to ASCII punctuation, so `%hash` or `:name` may be
 split, and a line may exceed the width, which Pod::Text does not do.
 
-Text::ANSI::Fold 2.40 takes only ASCII and Latin characters as word
+Text::ANSI::Fold 2.41 takes only ASCII and Latin characters as word
 characters, and a no-break space as a white space.  This module
 overrides it while folding, so that words in other scripts such as
 Cyrillic and Greek are not split, and a line does not break at a

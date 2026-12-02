@@ -280,6 +280,20 @@ subtest 'wall background' => sub {
     unlike render('Pod::Text::Fancy', { width => 40, theme => 'none', wall => 1 }, $file), qr/\e/, 'not with theme none';
 };
 
+subtest 'decoration is closed on every line' => sub {
+    plan skip_all => 'Text::ANSI::Fold 2.41 is required' unless eval { Text::ANSI::Fold->VERSION('2.41') };
+    my $pod = "=encoding utf8\n\n=pod\n\nThis is explained in L</COLOR SPEC>. 説明はL<「色の指定」|perlpod>（C<色の指定>）にある。\n\n=cut\n";
+    my @bad;
+    for my $width (20 .. 80) {
+        my $p = Pod::Text::Fancy->new(width => $width, base => 'RebeccaPurple');
+        my $out = '';
+        $p->output_string(\$out);
+        $p->parse_string_document(Encode::encode('UTF-8', $pod));
+        push @bad, map { "$width: $_" } grep { !balanced($_) } split /\n/, $out;
+    }
+    is_deeply \@bad, [], 'no line leaves decoration open';
+};
+
 subtest 'item colored tag' => sub {
     my $out;
     my @w = warnings_of(sub {
