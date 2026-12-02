@@ -152,7 +152,8 @@ sub cmd_verbatim {
     return if $text =~ /^\s*$/;
     my $margin = q( ) x $$self{MARGIN};
     $text =~ s/\s*$//;
-    $text =~ s{^(.*\S.*)$}{$margin . $self->_paint(verbatim => $1)}mge;
+    # Paint blank lines too, not to break the background.
+    $text =~ s{^(.*)$}{$margin . $self->_paint(verbatim => $1)}mge;
     $self->output($text . "\n\n");
     return q();
 }

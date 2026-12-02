@@ -138,6 +138,17 @@ subtest 'verbatim' => sub {
     like $lines[0], qr/^ {4}\e\[/, 'margin is not painted';
 };
 
+subtest 'blank lines in verbatim' => sub {
+    my $p = Pod::Text::Fancy->new(theme => 'light');
+    my $out = '';
+    $p->output_string(\$out);
+    $p->parse_string_document("=pod\n\n  one\n\n  two\n\n\n  three\n\ntext\n\n=cut\n");
+    my @lines = split /\n/, $out;
+    like $lines[$_], qr/^ {4}\e\[48;5;255m\e\[K/, "line $_ is painted" for 0 .. 5;
+    is $lines[6], '', 'blank line after the paragraph is not painted';
+    is plain($lines[7]), '    text', 'next paragraph';
+};
+
 subtest 'item colored tag' => sub {
     my $out;
     my @w = warnings_of(sub {
