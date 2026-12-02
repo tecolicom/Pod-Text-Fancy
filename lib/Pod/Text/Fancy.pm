@@ -21,10 +21,10 @@ our %THEME = (
     light => {
         adjust   => q(=y25),
         base     => q(<RoyalBlue>=y25),
-        head1    => q(L25D/${base};E),
-        head2    => q(L25D/${base}+y20;E),
-        head3    => q(L25DN/${base}+y20),
-        head4    => q(${base}UD),
+        head1    => q(${base}D),
+        head2    => q(${base}+y20D),
+        head3    => q(${base}+y20),
+        head4    => q(${base}+y20I),
         bold     => q(D),
         italic   => q(I),
         code     => q(L00/L23),
@@ -34,10 +34,10 @@ our %THEME = (
     dark => {
         adjust   => q(=y80),
         base     => q(<RoyalBlue>=y80),
-        head1    => q(L00D/${base};E),
-        head2    => q(L00D/${base}-y15;E),
-        head3    => q(L00DN/${base}-y15),
-        head4    => q(${base}UD),
+        head1    => q(${base}D),
+        head2    => q(${base}-y15D),
+        head3    => q(${base}-y15),
+        head4    => q(${base}-y15I),
         bold     => q(D),
         italic   => q(I),
         code     => q(L25/L05),
@@ -308,8 +308,9 @@ The output is decorated by a theme.  The default theme C<quiet> uses
 no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
 C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
 C<CE<lt>E<gt>> text is on light gray, and links are underlined.
-Themes C<light> and C<dark> color the text with
-L<Term::ANSIColor::Concise>, following the colors of L<App::mdee>.
+Themes C<light> and C<dark>, for light and dark terminals, color
+headings with shades of a base color, like L<App::mdee>, and give
+C<CE<lt>E<gt>> text and verbatim paragraphs a gray background.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
 
@@ -349,10 +350,10 @@ ignores the colormap.
 
     label      quiet   light                dark
     -----      -----   -----                ----
-    head1      D       L25D/${base};E       L00D/${base};E
-    head2      D       L25D/${base}+y20;E   L00D/${base}-y15;E
-    head3      I       L25DN/${base}+y20    L00DN/${base}-y15
-    head4      I       ${base}UD            ${base}UD
+    head1      D       ${base}D             ${base}D
+    head2      D       ${base}+y20D         ${base}-y15D
+    head3      I       ${base}+y20          ${base}-y15
+    head4      I       ${base}+y20I         ${base}-y15I
     bold       D       D                    D
     italic     I       I                    I
     code       K/L23   L00/L23              L25/L05

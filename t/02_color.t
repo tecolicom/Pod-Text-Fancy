@@ -24,8 +24,12 @@ subtest 'theme' => sub {
     is +Pod::Text::Fancy->new->color_spec('head1'), 'D', 'quiet theme by default';
     is +Pod::Text::Fancy->new->color_spec('italic'), 'I', 'italic is italic';
     is +Pod::Text::Fancy->new->color_spec('code'), 'K/L23', 'code is on gray';
-    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), 'L25D/<RoyalBlue>=y25;E', 'light head1';
-    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), 'L00D/<RoyalBlue>=y80;E', 'dark head1';
+    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), '<RoyalBlue>=y25D', 'light head1';
+    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), '<RoyalBlue>=y80D', 'dark head1';
+    for my $theme (qw(light dark)) {
+        my $p = Pod::Text::Fancy->new(theme => $theme);
+        unlike $p->color_spec("head$_"), qr{/|E}, "$theme head$_ has no background" for 1 .. 4;
+    }
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/L23', 'light code';
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/L03;E', 'dark verbatim';
 };
@@ -65,9 +69,9 @@ subtest 'colormap' => sub {
 
 subtest 'base color' => sub {
     my $spec = sub { my $label = shift; Pod::Text::Fancy->new(@_)->color_spec($label) };
-    is $spec->('head1', theme => 'light', base => 'Coral'), 'L25D/<Coral>=y25;E', 'name with light';
-    is $spec->('head2', theme => 'dark', base => 'Coral'), 'L00D/<Coral>=y80-y15;E', 'name with dark';
-    is $spec->('head4', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40UD', 'spec is used as is';
+    is $spec->('head1', theme => 'light', base => 'Coral'), '<Coral>=y25D', 'name with light';
+    is $spec->('head2', theme => 'dark', base => 'Coral'), '<Coral>=y80-y15D', 'name with dark';
+    is $spec->('head1', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40D', 'spec is used as is';
     is $spec->('code', theme => 'light', base => 'Coral'), 'L00/L23', 'others are not changed';
     is $spec->('head1', base => 'Coral'), 'D', 'quiet does not use base';
     is $spec->('head1', base => 'Coral', colormap => { head1 => '${base}D' }), '<Coral>D', 'base in colormap with quiet';

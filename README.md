@@ -50,8 +50,9 @@ It differs from Pod::Text in the following.
     no color: `=head1`, `=head2` and `B<>` text are bold,
     `=head3`, `=head4` and `I<>` text are italic,
     `C<>` text is on light gray, and links are underlined.
-    Themes `light` and `dark` color the text with
-    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), following the colors of [App::mdee](https://metacpan.org/pod/App%3A%3Amdee).
+    Themes `light` and `dark`, for light and dark terminals, color
+    headings with shades of a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and give
+    `C<>` text and verbatim paragraphs a gray background.
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
 
@@ -87,10 +88,10 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
         label      quiet   light                dark
         -----      -----   -----                ----
-        head1      D       L25D/${base};E       L00D/${base};E
-        head2      D       L25D/${base}+y20;E   L00D/${base}-y15;E
-        head3      I       L25DN/${base}+y20    L00DN/${base}-y15
-        head4      I       ${base}UD            ${base}UD
+        head1      D       ${base}D             ${base}D
+        head2      D       ${base}+y20D         ${base}-y15D
+        head3      I       ${base}+y20          ${base}-y15
+        head4      I       ${base}+y20I         ${base}-y15I
         bold       D       D                    D
         italic     I       I                    I
         code       K/L23   L00/L23              L25/L05
