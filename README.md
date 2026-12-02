@@ -166,7 +166,7 @@ Kazumasa Utashiro
 
 # LICENSE
 
-Copyright (C) Kazumasa Utashiro.
+Copyright © 2026 Kazumasa Utashiro.
 
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself.
