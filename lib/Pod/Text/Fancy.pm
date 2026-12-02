@@ -59,6 +59,19 @@ our %THEME = (
         code     => q(K/L23),
         verbatim => q(K/L24;E),
         link     => q(U),
+        wall     => q(K/<gray97>),
+        # Used when the base color is given.  The terminal can be light
+        # or dark: y50 has enough contrast with both of them.
+        with_base => {
+            adjust   => q(=y50),
+            head1    => q(${base}D),
+            head2    => q(${base}D),
+            head3    => q(${base}I),
+            head4    => q(${base}I),
+            code     => q(K/${base}*s50=l88),
+            verbatim => q(K/${base}*s50=l93;E),
+            wall     => q(K/${base}*s50=l97),
+        },
     },
 );
 
@@ -79,6 +92,7 @@ sub new {
         croak "Unknown color label: $label" unless $LABEL{$label};
     }
     if (defined $fancy{base}) {
+        $theme = { %$theme, %{$theme->{with_base} // {}} };
         $fancy{base} = "<$fancy{base}>" . ($theme->{adjust} // q())
             if $fancy{base} =~ /\A[A-Za-z]\w*\z/;
         eval { ansi_color($fancy{base}, q(x)); 1 }
@@ -86,6 +100,7 @@ sub new {
     } else {
         $fancy{base} = $theme->{base} // q();
     }
+    $fancy{spec} = $theme;
     $fancy{color} = $fancy{theme} ne q(none);
     $opt{quotes} //= q(none) unless $theme->{quotes};
     my $self = $class->SUPER::new(%opt);
@@ -99,9 +114,9 @@ sub new {
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
-    my %theme = %{$THEME{$fancy->{theme}}};
-    delete $theme{wall} unless $fancy->{wall};
-    my $spec = $fancy->{colormap}{$label} // $theme{$label} // q();
+    my %spec = %{$fancy->{spec}};
+    delete $spec{wall} unless $fancy->{wall};
+    my $spec = $fancy->{colormap}{$label} // $spec{$label} // q();
     $spec =~ s/\$\{base\}/$fancy->{base}/g;
     return $spec;
 }
@@ -290,6 +305,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy" perldoc Some::Module
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
+    perldoc -o fancy -w base:Coral Some::Module
     perldoc -o fancy -w theme:light -w base:Coral Some::Module
     perldoc -o fancy -w theme:light -w wall Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
@@ -333,7 +349,7 @@ The output is decorated by a theme.  The default theme C<quiet> uses
 no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
 C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
 C<CE<lt>E<gt>> text and verbatim paragraphs are on light gray, and links
-are underlined.
+are underlined.  It uses a color when option B<base> is given.
 Themes C<light> and C<dark>, for light and dark terminals, use a base
 color for headings, like L<App::mdee>, and its tint for backgrounds.
 Theme C<none> does not decorate, and the output looks the same as that
@@ -355,22 +371,21 @@ error.
 
 =item B<base> => I<color>
 
-Base color of themes C<light> and C<dark>.  Headings are in this color,
-and C<CE<lt>E<gt>> text and verbatim paragraphs have a background of its
-tint.  Default is C<RoyalBlue>.  A color name, such as C<Coral>, is
-adjusted to the brightness for the theme (C<=y45> for light and C<=y65>
-for dark).  Anything else, such as C<< <Coral>=y40 >>, is used as is in
-L<Term::ANSIColor::Concise> notation.  An invalid color is an error.
+Base color.  Headings are in this color, and C<CE<lt>E<gt>> text and
+verbatim paragraphs have a background of its tint.  Default is
+C<RoyalBlue> in themes C<light> and C<dark>, and none in theme C<quiet>.
 
-Theme C<quiet> does not use the base color, but C<${base}> can be used in
-B<colormap>, where a color name is not adjusted.
+A color name, such as C<Coral>, is adjusted to the brightness for the
+theme (C<=y50> for quiet, C<=y45> for light and C<=y65> for dark).
+Anything else, such as C<< <Coral>=y40 >>, is used as is in
+L<Term::ANSIColor::Concise> notation.  An invalid color is an error.
 
 =item B<wall> => I<bool>
 
-Paint the background of the whole page with a tint of the base color, in
-themes C<light> and C<dark>.  Default is false.  With perldoc, give
-C<-w wall>.  In other themes than C<none>, give label C<wall> in
-B<colormap>, which works without this option.
+Paint the background of the whole page with a tint of the base color, or
+with light gray in theme C<quiet> without B<base>.  Default is false.
+With perldoc, give C<-w wall>.  Label C<wall> in B<colormap> works without
+this option.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
 
@@ -392,7 +407,19 @@ ignores the colormap.
     file               I                    I
     verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
     link       U
-    wall               /${base}*s50=l97     /${base}*s25=l10
+    wall       (*)     /${base}*s50=l97     /${base}*s25=l10
+
+    (*) K/<gray97>
+
+When B<base> is given, theme C<quiet> uses these instead:
+
+    head1      ${base}D
+    head2      ${base}D
+    head3      ${base}I
+    head4      ${base}I
+    code       K/${base}*s50=l88
+    verbatim   K/${base}*s50=l93;E
+    wall       K/${base}*s50=l97
 
 C<link> is the text of C<LE<lt>E<gt>>.
 

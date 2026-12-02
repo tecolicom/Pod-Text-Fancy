@@ -74,8 +74,16 @@ subtest 'base color' => sub {
     is $spec->('head1', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40D', 'spec is used as is';
     is $spec->('code', theme => 'light', base => 'Coral'), 'L00/<Coral>=y45*s50=l88', 'background of code';
     is $spec->('bold', theme => 'light', base => 'Coral'), 'D', 'others are not changed';
-    is $spec->('head1', base => 'Coral'), 'D', 'quiet does not use base';
-    is $spec->('head1', base => 'Coral', colormap => { head1 => '${base}D' }), '<Coral>D', 'base in colormap with quiet';
+    is $spec->('head1'), 'D', 'quiet has no color without base';
+    is $spec->('head1', base => 'Coral'), '<Coral>=y50D', 'quiet uses base if given';
+    is $spec->('head3', base => 'Coral'), '<Coral>=y50I', 'head3 is still italic';
+    is $spec->('verbatim', base => 'Coral'), 'K/<Coral>=y50*s50=l93;E', 'quiet verbatim';
+    is $spec->('link', base => 'Coral'), 'U', 'quiet link is not changed';
+    is $spec->('wall', base => 'Coral'), '', 'base does not paint the wall';
+    is $spec->('wall', base => 'Coral', wall => 1), 'K/<Coral>=y50*s50=l97', 'quiet wall with base';
+    is $spec->('wall', wall => 1), 'K/<gray97>', 'quiet wall without base';
+    is $spec->('head1', base => 'Coral', colormap => { head1 => '${base}U' }), '<Coral>=y50U', 'base in colormap with quiet';
+    unlike render('Pod::Text::Fancy', { width => 40, theme => 'none', base => 'Coral', wall => 1 }, 't/data/ja.pod'), qr/\e/, 'theme none ignores base';
     is $spec->('head1', colormap => { head1 => '${base}D' }), 'D', 'quiet has no base by default';
     ok !eval { Pod::Text::Fancy->new(theme => 'light', base => 'NoSuchColor'); 1 }, 'unknown color croaks';
     like $@, qr/base color.*NoSuchColor/, 'error names the color';
@@ -152,17 +160,17 @@ subtest 'blank lines in verbatim' => sub {
 
 subtest 'wall background' => sub {
     my $file = 't/data/ja.pod';
-    for my $theme (qw(light dark)) {
+    for my $theme (qw(quiet light dark)) {
         my $off = render('Pod::Text::Fancy', { width => 40, theme => $theme }, $file);
         my $on = render('Pod::Text::Fancy', { width => 40, theme => $theme, wall => 1 }, $file);
-        unlike $off, qr/^\e\[48;/m, "$theme: not painted by default";
+        unlike $off, qr/^\e\[(?:30;)?48;/m, "$theme: not painted by default";
         is plain($on), plain($off), "$theme: same text";
-        my @bad = grep { !/^\e\[48;[\d;]+m.*\e\[K\e\[m\z/ } split /\n/, $on;
+        my @bad = grep { !/^\e\[(?:30;)?48;[\d;]+m.*\e\[K\e\[m\z/ } split /\n/, $on;
         is_deeply \@bad, [], "$theme: every line is painted to the right edge";
-        my ($bg) = $on =~ /^(\e\[48;[\d;]+m)/;
+        my ($bg) = $on =~ /^(\e\[(?:30;)?48;[\d;]+m)/;
         unlike $on, qr/\e\[m(?!\Q$bg\E|$)/m, "$theme: background continues after decoration";
         my ($v) = grep /整形済みの段落/, split /\n/, $on;
-        like $v, qr/^\Q$bg\E {4}(\e\[48;[\d;]+m)\e\[K.*落\e\[K\e\[m\z/, "$theme: verbatim keeps its own background";
+        like $v, qr/^\Q$bg\E {4}(\e\[(?:30;)?48;[\d;]+m)\e\[K.*落\e\[K\e\[m\z/, "$theme: verbatim keeps its own background";
     }
     my $map = render('Pod::Text::Fancy', { width => 40, colormap => { wall => '/L24' } }, $file);
     like $map, qr/^\e\[48;5;255m/, 'wall in colormap works alone';
