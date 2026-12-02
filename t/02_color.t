@@ -9,6 +9,9 @@ use Encode ();
 
 binmode Test::More->builder->$_, ':utf8' for qw(output failure_output todo_output);
 
+# Do not depend on COLORTERM.
+$Term::ANSIColor::Concise::RGB24 = 1;
+
 # Each line must close every SGR attribute it opens.
 sub balanced {
     my $line = shift;
@@ -23,21 +26,21 @@ sub balanced {
 subtest 'theme' => sub {
     is +Pod::Text::Fancy->new->color_spec('head1'), 'D', 'quiet theme by default';
     is +Pod::Text::Fancy->new->color_spec('italic'), 'I', 'italic is italic';
-    is +Pod::Text::Fancy->new->color_spec('code'), 'K/L23', 'code is on gray';
+    is +Pod::Text::Fancy->new->color_spec('code'), 'K/L24', 'code is on gray';
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('head1'), '<RoyalBlue>=y45D', 'light head1';
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('head1'), '<RoyalBlue>=y65D', 'dark head1';
     for my $theme (qw(light dark)) {
         my $p = Pod::Text::Fancy->new(theme => $theme);
         unlike $p->color_spec("head$_"), qr{/|E}, "$theme head$_ has no background" for 1 .. 4;
     }
-    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/<RoyalBlue>=y45*s50=l88', 'light code';
+    is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/<RoyalBlue>=y45*s50=l93', 'light code';
     is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/<RoyalBlue>=y65*s25=l16;E', 'dark verbatim';
 };
 
 subtest 'quiet theme' => sub {
     my $p = Pod::Text::Fancy->new(theme => 'quiet');
     my %want = (head1 => 'D', head2 => 'D', head3 => 'I', head4 => 'I',
-                bold => 'D', italic => 'I', code => 'K/L23', file => '',
+                bold => 'D', italic => 'I', code => 'K/L24', file => '',
                 verbatim => 'K/L24;E', link => 'U');
     is $p->color_spec($_), $want{$_}, "quiet $_" for sort keys %want;
 };
@@ -72,7 +75,7 @@ subtest 'base color' => sub {
     is $spec->('head1', theme => 'light', base => 'Coral'), '<Coral>=y45D', 'name with light';
     is $spec->('head2', theme => 'dark', base => 'Coral'), '<Coral>=y65D', 'name with dark';
     is $spec->('head1', theme => 'light', base => '<Coral>=y40'), '<Coral>=y40D', 'spec is used as is';
-    is $spec->('code', theme => 'light', base => 'Coral'), 'L00/<Coral>=y45*s50=l88', 'background of code';
+    is $spec->('code', theme => 'light', base => 'Coral'), 'L00/<Coral>=y45*s50=l93', 'background of code';
     is $spec->('bold', theme => 'light', base => 'Coral'), 'D', 'others are not changed';
     is $spec->('head1'), 'D', 'quiet has no color without base';
     is $spec->('head1', base => 'Coral'), '<Coral>=y50D', 'quiet uses base if given';
@@ -156,6 +159,45 @@ subtest 'blank lines in verbatim' => sub {
     like $lines[$_], qr/^ {4}\e\[48;[\d;]+m\e\[K/, "line $_ is painted" for 0 .. 5;
     is $lines[6], '', 'blank line after the paragraph is not painted';
     is plain($lines[7]), '    text', 'next paragraph';
+};
+
+subtest 'same background for code and verbatim' => sub {
+    for my $rgb24 (1, 0) {
+        local $Term::ANSIColor::Concise::RGB24 = $rgb24;
+        for my $opt ([], [ base => 'Coral' ], [ theme => 'light' ], [ theme => 'dark' ]) {
+            my $p = Pod::Text::Fancy->new(@$opt);
+            my ($c, $v) = map { $p->color_spec($_) =~ m{/([^;]+)} } qw(code verbatim);
+            is $c, $v, "RGB24=$rgb24 @$opt";
+        }
+    }
+};
+
+# The palest colors of 6x6x6: all of RGB are 4 or 5, except white and gray.
+subtest '256 colors' => sub {
+    local $Term::ANSIColor::Concise::RGB24 = 0;
+    my $bg = sub {
+        my $label = shift;
+        my $s = Term::ANSIColor::Concise::ansi_color(Pod::Text::Fancy->new(@_)->color_spec($label), 'x');
+        $s =~ /48;5;(\d+)/ ? $1 : "none: $s";
+    };
+    my %pale = map { $_ => 1 } 189, 194, 195, 224, 225, 230;
+    for my $theme (qw(quiet light)) {
+        for my $base (qw(RoyalBlue SeaGreen Coral Crimson Gold DarkCyan RebeccaPurple Plum Thistle Beige)) {
+            my $n = $bg->('verbatim', theme => $theme, base => $base);
+            ok $pale{$n}, "$theme $base: $n";
+        }
+        is $bg->('verbatim', theme => $theme, base => 'gray50'), 255, "$theme: gray is the palest gray";
+        is $bg->('wall', theme => $theme, base => $_, wall => 1), 231, "$theme $_: wall is white" for qw(Coral gray50);
+    }
+    is $bg->('verbatim'), 255, 'quiet without base';
+    is $bg->('wall', wall => 1), 231, 'quiet wall without base';
+    is $bg->('verbatim', theme => 'dark', base => $_), 234, "dark $_: dark gray, not black" for qw(Coral SeaGreen gray50);
+    is $bg->('wall', theme => 'dark', wall => 1), 16, 'dark wall is black';
+};
+
+subtest 'base color without modifiers' => sub {
+    ok !eval { Pod::Text::Fancy->new(base => '005'); 1 }, 'croaks at first';
+    like $@, qr/base color.*005/, 'error names the color';
 };
 
 subtest 'wall background' => sub {

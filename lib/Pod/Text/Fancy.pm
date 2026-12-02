@@ -9,13 +9,16 @@ use parent 'Pod::Text';
 use Carp;
 use Text::ANSI::Fold qw(:constants);
 use Text::VisualWidth::PP ();
-use Term::ANSIColor::Concise qw(ansi_color ansi_code);
+use Term::ANSIColor::Concise qw(ansi_color ansi_color_24 ansi_code);
 
 # quotes: keep the quotes around C<> text.  An empty or missing spec
 # means not decorated.
 # adjust: added to the base color given by name.  wall: used only with
-# option wall.  Backgrounds are tints of the base color: saturation is
-# multiplied, so that gray is kept as gray.
+# option wall.  tint: background of C<> text and verbatim paragraphs.
+# Saturation is multiplied, so that gray is kept as gray.
+# color256: used when 24bit color is not available.  =s100=l93 always
+# becomes the palest color of 6x6x6 other than white.  tint_gray is for
+# a gray base color, which has no hue.
 our %THEME = (
     none => {
         quotes   => 1,
@@ -29,10 +32,16 @@ our %THEME = (
         head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(L00/${base}*s50=l88),
+        tint     => q(${base}*s50=l93),
+        code     => q(L00/${tint}),
         file     => q(I),
-        verbatim => q(/${base}*s50=l93;E),
+        verbatim => q(/${tint};E),
         wall     => q(/${base}*s50=l97),
+        color256 => {
+            tint      => q(${base}=s100=l93),
+            tint_gray => q(L24),
+            wall      => q(/L25),
+        },
     },
     dark => {
         adjust   => q(=y65),
@@ -43,10 +52,15 @@ our %THEME = (
         head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(L25/${base}*s25=l24),
+        tint     => q(${base}*s25=l16),
+        code     => q(L25/${tint}),
         file     => q(I),
-        verbatim => q(/${base}*s25=l16;E),
+        verbatim => q(/${tint};E),
         wall     => q(/${base}*s25=l10),
+        color256 => {
+            tint     => q(L03),
+            wall     => q(/L00),
+        },
     },
     # Quiet decoration, by attributes and gray only.
     quiet => {
@@ -56,10 +70,14 @@ our %THEME = (
         head4    => q(I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(K/L23),
-        verbatim => q(K/L24;E),
+        tint     => q(L24),
+        code     => q(K/${tint}),
+        verbatim => q(K/${tint};E),
         link     => q(U),
         wall     => q(K/<gray97>),
+        color256 => {
+            wall     => q(K/L25),
+        },
         # Used when the base color is given.  The terminal can be light
         # or dark: y50 has enough contrast with both of them.
         with_base => {
@@ -68,9 +86,13 @@ our %THEME = (
             head2    => q(${base}D),
             head3    => q(${base}I),
             head4    => q(${base}I),
-            code     => q(K/${base}*s50=l88),
-            verbatim => q(K/${base}*s50=l93;E),
+            tint     => q(${base}*s50=l93),
             wall     => q(K/${base}*s50=l97),
+            color256 => {
+                tint      => q(${base}=s100=l93),
+                tint_gray => q(L24),
+                wall      => q(K/L25),
+            },
         },
     },
 );
@@ -95,12 +117,14 @@ sub new {
         $theme = { %$theme, %{$theme->{with_base} // {}} };
         $fancy{base} = "<$fancy{base}>" . ($theme->{adjust} // q())
             if $fancy{base} =~ /\A[A-Za-z]\w*\z/;
-        eval { ansi_color($fancy{base}, q(x)); 1 }
+        # It has to take modifiers to make a tint.
+        eval { ansi_color("$fancy{base}=l50", q(x)); 1 }
             or croak "Invalid base color: $fancy{base}";
     } else {
         $fancy{base} = $theme->{base} // q();
     }
     $fancy{spec} = $theme;
+    $fancy{gray} = $fancy{base} ne q() && _is_gray($fancy{base});
     $fancy{color} = $fancy{theme} ne q(none);
     $opt{quotes} //= q(none) unless $theme->{quotes};
     my $self = $class->SUPER::new(%opt);
@@ -108,15 +132,25 @@ sub new {
     return $self;
 }
 
+sub _is_gray {
+    my ($r, $g, $b) = ansi_color_24(shift, q(x)) =~ /38;2;(\d+);(\d+);(\d+)/
+        or return 1;
+    return $r == $g && $g == $b;
+}
+
 # Color spec of $label in Term::ANSIColor::Concise notation, with
-# ${base} expanded to the base color.  Empty if $label is
-# not decorated.
+# ${base} and ${tint} expanded.  Empty if $label is not decorated.
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
     my %spec = %{$fancy->{spec}};
+    if (!$Term::ANSIColor::Concise::RGB24) {
+        %spec = (%spec, %{$spec{color256} // {}});
+        $spec{tint} = $spec{tint_gray} if $fancy->{gray} && defined $spec{tint_gray};
+    }
     delete $spec{wall} unless $fancy->{wall};
     my $spec = $fancy->{colormap}{$label} // $spec{$label} // q();
+    $spec =~ s/\$\{tint\}/$spec{tint} \/\/ q()/ge;
     $spec =~ s/\$\{base\}/$fancy->{base}/g;
     return $spec;
 }
@@ -372,8 +406,13 @@ error.
 =item B<base> => I<color>
 
 Base color.  Headings are in this color, and C<CE<lt>E<gt>> text and
-verbatim paragraphs have a background of its tint.  Default is
+verbatim paragraphs have the same background of its tint.  Default is
 C<RoyalBlue> in themes C<light> and C<dark>, and none in theme C<quiet>.
+
+On a terminal without 24bit color, the tint is the palest of the 256
+colors other than white, or dark gray in theme C<dark>.  24bit color is
+used when C<COLORTERM> is C<truecolor>; see
+L<Term::ANSIColor::Concise/ENVIRONMENT>.
 
 A color name, such as C<RebeccaPurple>, is adjusted to the brightness for the
 theme (C<=y50> for quiet, C<=y45> for light and C<=y65> for dark).
@@ -392,8 +431,8 @@ this option.
 Override the decoration of each label, in L<Term::ANSIColor::Concise>
 notation.  With perldoc, give C<-w colormap:I<label>=I<spec>>, which can
 be repeated.  An empty spec means no decoration.  In a spec, C<${base}>
-is the base color.  An unknown label is an error.  Theme C<none>
-ignores the colormap.
+is the base color, and C<${tint}> is the background made from it.  An
+unknown label is an error.  Theme C<none> ignores the colormap.
 
     label      quiet   light                dark
     -----      -----   -----                ----
@@ -403,13 +442,15 @@ ignores the colormap.
     head4      I       ${base}I             ${base}I
     bold       D       D                    D
     italic     I       I                    I
-    code       K/L23   L00/${base}*s50=l88  L25/${base}*s25=l24
+    code       (1)     L00/${tint}          L25/${tint}
     file               I                    I
-    verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
+    verbatim   (2)     /${tint};E           /${tint};E
     link       U
-    wall       (*)     /${base}*s50=l97     /${base}*s25=l10
+    wall       (3)     /${base}*s50=l97     /${base}*s25=l10
 
-    (*) K/<gray97>
+    ${tint}    L24     ${base}*s50=l93      ${base}*s25=l16
+
+    (1) K/${tint}  (2) K/${tint};E  (3) K/<gray97>
 
 When B<base> is given, theme C<quiet> uses these instead:
 
@@ -417,9 +458,8 @@ When B<base> is given, theme C<quiet> uses these instead:
     head2      ${base}D
     head3      ${base}I
     head4      ${base}I
-    code       K/${base}*s50=l88
-    verbatim   K/${base}*s50=l93;E
     wall       K/${base}*s50=l97
+    ${tint}    ${base}*s50=l93
 
 C<link> is the text of C<LE<lt>E<gt>>.
 

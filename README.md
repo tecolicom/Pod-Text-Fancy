@@ -71,8 +71,13 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 - **base** => _color_
 
     Base color.  Headings are in this color, and `C<>` text and
-    verbatim paragraphs have a background of its tint.  Default is
+    verbatim paragraphs have the same background of its tint.  Default is
     `RoyalBlue` in themes `light` and `dark`, and none in theme `quiet`.
+
+    On a terminal without 24bit color, the tint is the palest of the 256
+    colors other than white, or dark gray in theme `dark`.  24bit color is
+    used when `COLORTERM` is `truecolor`; see
+    ["ENVIRONMENT" in Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise#ENVIRONMENT).
 
     A color name, such as `RebeccaPurple`, is adjusted to the brightness for the
     theme (`=y50` for quiet, `=y45` for light and `=y65` for dark).
@@ -91,8 +96,8 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     Override the decoration of each label, in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise)
     notation.  With perldoc, give `-w colormap:_label_=_spec_`, which can
     be repeated.  An empty spec means no decoration.  In a spec, `${base}`
-    is the base color.  An unknown label is an error.  Theme `none`
-    ignores the colormap.
+    is the base color, and `${tint}` is the background made from it.  An
+    unknown label is an error.  Theme `none` ignores the colormap.
 
         label      quiet   light                dark
         -----      -----   -----                ----
@@ -102,13 +107,15 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         head4      I       ${base}I             ${base}I
         bold       D       D                    D
         italic     I       I                    I
-        code       K/L23   L00/${base}*s50=l88  L25/${base}*s25=l24
+        code       (1)     L00/${tint}          L25/${tint}
         file               I                    I
-        verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
+        verbatim   (2)     /${tint};E           /${tint};E
         link       U
-        wall       (*)     /${base}*s50=l97     /${base}*s25=l10
+        wall       (3)     /${base}*s50=l97     /${base}*s25=l10
 
-        (*) K/<gray97>
+        ${tint}    L24     ${base}*s50=l93      ${base}*s25=l16
+
+        (1) K/${tint}  (2) K/${tint};E  (3) K/<gray97>
 
     When **base** is given, theme `quiet` uses these instead:
 
@@ -116,9 +123,8 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         head2      ${base}D
         head3      ${base}I
         head4      ${base}I
-        code       K/${base}*s50=l88
-        verbatim   K/${base}*s50=l93;E
         wall       K/${base}*s50=l97
+        ${tint}    ${base}*s50=l93
 
     `link` is the text of `L<>`.
 
