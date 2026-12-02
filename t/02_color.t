@@ -127,6 +127,18 @@ subtest 'nested across wrap' => sub {
     is plain($color), $plain, 'same text as undecorated output';
 };
 
+# U:3 is a curly underline, "\e[4:3m".
+subtest 'escape sequence with colon' => sub {
+    my $doc = "=pod\n\n=over 8\n\n=item L<abc>\n\nbody\n\n=back\n\n=cut\n";
+    my $p = Pod::Text::Fancy->new(width => 40, colormap => { link => 'U:3' });
+    my $out = '';
+    $p->output_string(\$out);
+    $p->parse_string_document($doc);
+    like $out, qr/\e\[4:3m/, 'colon is in the output';
+    $out =~ s/\e\[[\d;:]*[mK]//g;
+    like $out, qr/^    abc     body$/m, 'not counted in the width of item tag';
+};
+
 subtest 'no decorated space at the end of line' => sub {
     my $doc = "=pod\n\naaa L<bbb ccc ddd eee fff ggg> B<hhh iii jjj kkk> C<lll mmm nnn ooo> ppp.\n\n=cut\n";
     for my $w (12 .. 40) {

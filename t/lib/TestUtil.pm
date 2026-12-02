@@ -17,7 +17,7 @@ sub render {
     return Encode::is_utf8($out) ? $out : Encode::decode('UTF-8', $out);
 }
 
-sub plain { my $s = shift; $s =~ s/\e\[[\d;]*[mK]//g; $s }
+sub plain { my $s = shift; $s =~ s/\e\[[\d;:]*[mK]//g; $s }
 
 sub vwidth { Text::VisualWidth::PP::width(plain(shift)) }
 

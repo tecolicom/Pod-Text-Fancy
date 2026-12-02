@@ -236,7 +236,7 @@ sub output {
 sub runin { 4 }
 
 my $wide = qr/[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
-my $esc = qr/\e\[[\d;]*[mK]/;
+my $esc = qr/\e\[[\d;:]*[mK]/;
 my $word_char = qr/[^ \t\n\r\f\p{Cntrl}\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
 
 # Remove line breaks in the source between wide characters before
@@ -283,7 +283,7 @@ sub wrap {
 
 sub strip_format {
     my ($self, $text) = @_;
-    $text =~ s/\e\[[\d;]*[mK]//g;
+    $text =~ s/\e\[[\d;:]*[mK]//g;
     return $text;
 }
 
