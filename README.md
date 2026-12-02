@@ -11,6 +11,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w base:Coral Some::Module
+    perldoc -o fancy -w theme:light -w page Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -51,9 +52,8 @@ It differs from Pod::Text in the following.
     `=head3`, `=head4` and `I<>` text are italic,
     `C<>` text and verbatim paragraphs are on light gray, and links
     are underlined.
-    Themes `light` and `dark`, for light and dark terminals, color
-    headings with a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and use a gray
-    background that suits the terminal.
+    Themes `light` and `dark`, for light and dark terminals, use a base
+    color for headings, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and its tint for backgrounds.
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
 
@@ -69,14 +69,22 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
 - **base** => _color_
 
-    Base color of themes `light` and `dark`, used for headings.  Default is `RoyalBlue`.  A color name, such as
-    `Coral`, is adjusted to the brightness for the theme (`=y45` for light
-    and `=y65` for dark).  Anything else, such as `<Coral>=y40`, is used
-    as is in [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  An invalid color is an
-    error.
+    Base color of themes `light` and `dark`.  Headings are in this color,
+    and `C<>` text and verbatim paragraphs have a background of its
+    tint.  Default is `RoyalBlue`.  A color name, such as `Coral`, is
+    adjusted to the brightness for the theme (`=y45` for light and `=y65`
+    for dark).  Anything else, such as `<Coral>=y40`, is used as is in
+    [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  An invalid color is an error.
 
     Theme `quiet` does not use the base color, but `${base}` can be used in
     **colormap**, where a color name is not adjusted.
+
+- **page** => _bool_
+
+    Paint the background of the whole page with a tint of the base color, in
+    themes `light` and `dark`.  Default is false.  With perldoc, give
+    `-w page`.  In other themes than `none`, give label `page` in
+    **colormap**, which works without this option.
 
 - **colormap** => { _label_ => _spec_, ... }
 
@@ -94,10 +102,11 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         head4      I       ${base}I             ${base}I
         bold       D       D                    D
         italic     I       I                    I
-        code       K/L23   L00/L23              L25/L05
+        code       K/L23   L00/${base}*s50=l88  L25/${base}*s25=l24
         file               I                    I
-        verbatim   K/L24;E /L24;E               /L03;E
+        verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
         link       U
+        page               /${base}*s50=l97     /${base}*s25=l10
 
     `link` is the text of `L<>`.
 

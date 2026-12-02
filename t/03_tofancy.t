@@ -45,6 +45,13 @@ subtest 'base' => sub {
     is $f->fancy_options->{base}, 'Coral', 'base is passed';
 };
 
+subtest 'page' => sub {
+    ok !exists fresh->fancy_options->{page}, 'no page by default';
+    my $f = fresh;
+    $f->page('TRUE');
+    is $f->fancy_options->{page}, 'TRUE', 'page is passed';
+};
+
 subtest 'theme' => sub {
     local %ENV = %ENV;
     delete $ENV{NO_COLOR};

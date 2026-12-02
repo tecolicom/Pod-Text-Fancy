@@ -9,11 +9,13 @@ use parent 'Pod::Text';
 use Carp;
 use Text::ANSI::Fold qw(:constants);
 use Text::VisualWidth::PP ();
-use Term::ANSIColor::Concise qw(ansi_color);
+use Term::ANSIColor::Concise qw(ansi_color ansi_code);
 
 # quotes: keep the quotes around C<> text.  An empty or missing spec
 # means not decorated.
-# adjust: added to the base color given by name.
+# adjust: added to the base color given by name.  page: used only with
+# option page.  Backgrounds are tints of the base color: saturation is
+# multiplied, so that gray is kept as gray.
 our %THEME = (
     none => {
         quotes   => 1,
@@ -27,9 +29,10 @@ our %THEME = (
         head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(L00/L23),
+        code     => q(L00/${base}*s50=l88),
         file     => q(I),
-        verbatim => q(/L24;E),
+        verbatim => q(/${base}*s50=l93;E),
+        page     => q(/${base}*s50=l97),
     },
     dark => {
         adjust   => q(=y65),
@@ -40,9 +43,10 @@ our %THEME = (
         head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
-        code     => q(L25/L05),
+        code     => q(L25/${base}*s25=l24),
         file     => q(I),
-        verbatim => q(/L03;E),
+        verbatim => q(/${base}*s25=l16;E),
+        page     => q(/${base}*s25=l10),
     },
     # Quiet decoration, by attributes and gray only.
     quiet => {
@@ -58,10 +62,10 @@ our %THEME = (
     },
 );
 
-my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap base);
+my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap base page);
 
 my %LABEL = map { $_ => 1 }
-    qw(head1 head2 head3 head4 bold italic code file verbatim link);
+    qw(head1 head2 head3 head4 bold italic code file verbatim link page);
 
 # The default theme is quiet.  Theme none does not decorate.
 sub new {
@@ -95,8 +99,9 @@ sub new {
 sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
-    my $theme = $THEME{$fancy->{theme}};
-    my $spec = $fancy->{colormap}{$label} // $theme->{$label} // q();
+    my %theme = %{$THEME{$fancy->{theme}}};
+    delete $theme{page} unless $fancy->{page};
+    my $spec = $fancy->{colormap}{$label} // $theme{$label} // q();
     $spec =~ s/\$\{base\}/$fancy->{base}/g;
     return $spec;
 }
@@ -162,6 +167,23 @@ sub cmd_verbatim {
 # Width of run-in (and run-out) for Japanese line breaking.  A line may
 # exceed the folding width by this much when prohibited characters are
 # hung at its end.
+# Paint the background of the whole page.  It has to be given again
+# after every reset.  A line already filled to the right edge, that is
+# verbatim, is left as it is there.
+sub output {
+    my $self = shift;
+    return $self->SUPER::output(@_) unless $self->_decorates(q(page));
+    my $bg = ansi_code($self->color_spec(q(page)));
+    my $text = join q(), @_;
+    $text =~ s{([^\n]*)\n}{
+        my $line = $1;
+        $line =~ s/\e\[K\e\[m\z//;
+        $line =~ s/\e\[m(?:\e\[K)?/\e[m$bg/g;
+        "$bg$line\e[K\e[m\n";
+    }ge;
+    return $self->SUPER::output($text);
+}
+
 sub runin { 4 }
 
 my $wide = qr/[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
@@ -269,6 +291,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w base:Coral Some::Module
+    perldoc -o fancy -w theme:light -w page Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -311,9 +334,8 @@ no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
 C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
 C<CE<lt>E<gt>> text and verbatim paragraphs are on light gray, and links
 are underlined.
-Themes C<light> and C<dark>, for light and dark terminals, color
-headings with a base color, like L<App::mdee>, and use a gray
-background that suits the terminal.
+Themes C<light> and C<dark>, for light and dark terminals, use a base
+color for headings, like L<App::mdee>, and its tint for backgrounds.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
 
@@ -333,14 +355,22 @@ error.
 
 =item B<base> => I<color>
 
-Base color of themes C<light> and C<dark>, used for headings.  Default is C<RoyalBlue>.  A color name, such as
-C<Coral>, is adjusted to the brightness for the theme (C<=y45> for light
-and C<=y65> for dark).  Anything else, such as C<< <Coral>=y40 >>, is used
-as is in L<Term::ANSIColor::Concise> notation.  An invalid color is an
-error.
+Base color of themes C<light> and C<dark>.  Headings are in this color,
+and C<CE<lt>E<gt>> text and verbatim paragraphs have a background of its
+tint.  Default is C<RoyalBlue>.  A color name, such as C<Coral>, is
+adjusted to the brightness for the theme (C<=y45> for light and C<=y65>
+for dark).  Anything else, such as C<< <Coral>=y40 >>, is used as is in
+L<Term::ANSIColor::Concise> notation.  An invalid color is an error.
 
 Theme C<quiet> does not use the base color, but C<${base}> can be used in
 B<colormap>, where a color name is not adjusted.
+
+=item B<page> => I<bool>
+
+Paint the background of the whole page with a tint of the base color, in
+themes C<light> and C<dark>.  Default is false.  With perldoc, give
+C<-w page>.  In other themes than C<none>, give label C<page> in
+B<colormap>, which works without this option.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
 
@@ -358,10 +388,11 @@ ignores the colormap.
     head4      I       ${base}I             ${base}I
     bold       D       D                    D
     italic     I       I                    I
-    code       K/L23   L00/L23              L25/L05
+    code       K/L23   L00/${base}*s50=l88  L25/${base}*s25=l24
     file               I                    I
-    verbatim   K/L24;E /L24;E               /L03;E
+    verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
     link       U
+    page               /${base}*s50=l97     /${base}*s25=l10
 
 C<link> is the text of C<LE<lt>E<gt>>.
 
