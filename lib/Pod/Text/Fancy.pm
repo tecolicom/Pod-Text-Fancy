@@ -409,6 +409,29 @@ smallest indent of its lines.  The text is not moved.
 
 =back
 
+=head1 MULTI-COLUMN VIEW
+
+Use L<nup|App::nup> as the pager to read a long document in multiple
+columns on a wide terminal:
+
+    export MANWIDTH=80
+    export MANPAGER='nup -AL --runlen=0'
+    perldoc -o fancy Some::Module
+
+These variables are used by L<man(1)> too.  Option B<-L> puts all the
+pages in one row, which is scrolled sideways, and B<-A> disables pages
+when the terminal has room for only one column.  B<--runlen=0> is given
+because lines are already folded by this module.
+
+C<MANWIDTH> is necessary, because the default is the width of the whole
+terminal, not of a column.  A line may exceed it by up to 4 columns.  If
+some lines are folded again in a column, use a smaller value such as 78.
+
+When perldoc is run by B<nup>, its output is not a terminal, so give
+C<-w theme> to decorate it:
+
+    nup -L perldoc -o fancy -w theme:quiet Some::Module
+
 =head1 OPTIONS
 
 In addition to the options of L<Pod::Text>, the following are accepted.
@@ -567,7 +590,7 @@ L<Pod::Perldoc::ToFancy>,
 L<Pod::Text>, L<Pod::Text::Termcap>, L<Pod::Text::Color>,
 L<Pod::Perldoc::ToTerm>,
 L<Text::ANSI::Fold>, L<Term::ANSIColor::Concise>,
-L<App::mdee>
+L<App::nup>, L<App::mdee>
 
 =head1 AUTHOR
 

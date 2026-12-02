@@ -65,6 +65,29 @@ It differs from Pod::Text in the following.
     The background of a verbatim paragraph starts one column before the
     smallest indent of its lines.  The text is not moved.
 
+# MULTI-COLUMN VIEW
+
+Use [nup](https://metacpan.org/pod/App%3A%3Anup) as the pager to read a long document in multiple
+columns on a wide terminal:
+
+    export MANWIDTH=80
+    export MANPAGER='nup -AL --runlen=0'
+    perldoc -o fancy Some::Module
+
+These variables are used by [man(1)](http://man.he.net/man1/man) too.  Option **-L** puts all the
+pages in one row, which is scrolled sideways, and **-A** disables pages
+when the terminal has room for only one column.  **--runlen=0** is given
+because lines are already folded by this module.
+
+`MANWIDTH` is necessary, because the default is the width of the whole
+terminal, not of a column.  A line may exceed it by up to 4 columns.  If
+some lines are folded again in a column, use a smaller value such as 78.
+
+When perldoc is run by **nup**, its output is not a terminal, so give
+`-w theme` to decorate it:
+
+    nup -L perldoc -o fancy -w theme:quiet Some::Module
+
 # OPTIONS
 
 In addition to the options of [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), the following are accepted.
@@ -215,7 +238,7 @@ Verbatim paragraphs are not folded, as in Pod::Text.
 [Pod::Text](https://metacpan.org/pod/Pod%3A%3AText), [Pod::Text::Termcap](https://metacpan.org/pod/Pod%3A%3AText%3A%3ATermcap), [Pod::Text::Color](https://metacpan.org/pod/Pod%3A%3AText%3A%3AColor),
 [Pod::Perldoc::ToTerm](https://metacpan.org/pod/Pod%3A%3APerldoc%3A%3AToTerm),
 [Text::ANSI::Fold](https://metacpan.org/pod/Text%3A%3AANSI%3A%3AFold), [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise),
-[App::mdee](https://metacpan.org/pod/App%3A%3Amdee)
+[App::nup](https://metacpan.org/pod/App%3A%3Anup), [App::mdee](https://metacpan.org/pod/App%3A%3Amdee)
 
 # AUTHOR
 
