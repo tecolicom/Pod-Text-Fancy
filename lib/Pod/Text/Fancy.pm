@@ -13,8 +13,8 @@ use Term::ANSIColor::Concise qw(ansi_color ansi_code);
 
 # quotes: keep the quotes around C<> text.  An empty or missing spec
 # means not decorated.
-# adjust: added to the base color given by name.  page: used only with
-# option page.  Backgrounds are tints of the base color: saturation is
+# adjust: added to the base color given by name.  wall: used only with
+# option wall.  Backgrounds are tints of the base color: saturation is
 # multiplied, so that gray is kept as gray.
 our %THEME = (
     none => {
@@ -32,7 +32,7 @@ our %THEME = (
         code     => q(L00/${base}*s50=l88),
         file     => q(I),
         verbatim => q(/${base}*s50=l93;E),
-        page     => q(/${base}*s50=l97),
+        wall     => q(/${base}*s50=l97),
     },
     dark => {
         adjust   => q(=y65),
@@ -46,7 +46,7 @@ our %THEME = (
         code     => q(L25/${base}*s25=l24),
         file     => q(I),
         verbatim => q(/${base}*s25=l16;E),
-        page     => q(/${base}*s25=l10),
+        wall     => q(/${base}*s25=l10),
     },
     # Quiet decoration, by attributes and gray only.
     quiet => {
@@ -62,10 +62,10 @@ our %THEME = (
     },
 );
 
-my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap base page);
+my %FANCY_OPTION = map { $_ => 1 } qw(theme colormap base wall);
 
 my %LABEL = map { $_ => 1 }
-    qw(head1 head2 head3 head4 bold italic code file verbatim link page);
+    qw(head1 head2 head3 head4 bold italic code file verbatim link wall);
 
 # The default theme is quiet.  Theme none does not decorate.
 sub new {
@@ -100,7 +100,7 @@ sub color_spec {
     my ($self, $label) = @_;
     my $fancy = $self->{FANCY};
     my %theme = %{$THEME{$fancy->{theme}}};
-    delete $theme{page} unless $fancy->{page};
+    delete $theme{wall} unless $fancy->{wall};
     my $spec = $fancy->{colormap}{$label} // $theme{$label} // q();
     $spec =~ s/\$\{base\}/$fancy->{base}/g;
     return $spec;
@@ -172,8 +172,8 @@ sub cmd_verbatim {
 # verbatim, is left as it is there.
 sub output {
     my $self = shift;
-    return $self->SUPER::output(@_) unless $self->_decorates(q(page));
-    my $bg = ansi_code($self->color_spec(q(page)));
+    return $self->SUPER::output(@_) unless $self->_decorates(q(wall));
+    my $bg = ansi_code($self->color_spec(q(wall)));
     my $text = join q(), @_;
     $text =~ s{([^\n]*)\n}{
         my $line = $1;
@@ -291,7 +291,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w page Some::Module
+    perldoc -o fancy -w theme:light -w wall Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -365,11 +365,11 @@ L<Term::ANSIColor::Concise> notation.  An invalid color is an error.
 Theme C<quiet> does not use the base color, but C<${base}> can be used in
 B<colormap>, where a color name is not adjusted.
 
-=item B<page> => I<bool>
+=item B<wall> => I<bool>
 
 Paint the background of the whole page with a tint of the base color, in
 themes C<light> and C<dark>.  Default is false.  With perldoc, give
-C<-w page>.  In other themes than C<none>, give label C<page> in
+C<-w wall>.  In other themes than C<none>, give label C<wall> in
 B<colormap>, which works without this option.
 
 =item B<colormap> => { I<label> => I<spec>, ... }
@@ -392,7 +392,7 @@ ignores the colormap.
     file               I                    I
     verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
     link       U
-    page               /${base}*s50=l97     /${base}*s25=l10
+    wall               /${base}*s50=l97     /${base}*s25=l10
 
 C<link> is the text of C<LE<lt>E<gt>>.
 

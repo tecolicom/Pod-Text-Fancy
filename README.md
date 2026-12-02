@@ -11,7 +11,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w theme:light -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w page Some::Module
+    perldoc -o fancy -w theme:light -w wall Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -79,11 +79,11 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     Theme `quiet` does not use the base color, but `${base}` can be used in
     **colormap**, where a color name is not adjusted.
 
-- **page** => _bool_
+- **wall** => _bool_
 
     Paint the background of the whole page with a tint of the base color, in
     themes `light` and `dark`.  Default is false.  With perldoc, give
-    `-w page`.  In other themes than `none`, give label `page` in
+    `-w wall`.  In other themes than `none`, give label `wall` in
     **colormap**, which works without this option.
 
 - **colormap** => { _label_ => _spec_, ... }
@@ -106,7 +106,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         file               I                    I
         verbatim   K/L24;E /${base}*s50=l93;E   /${base}*s25=l16;E
         link       U
-        page               /${base}*s50=l97     /${base}*s25=l10
+        wall               /${base}*s50=l97     /${base}*s25=l10
 
     `link` is the text of `L<>`.
 

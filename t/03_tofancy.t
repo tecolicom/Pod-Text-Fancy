@@ -45,11 +45,11 @@ subtest 'base' => sub {
     is $f->fancy_options->{base}, 'Coral', 'base is passed';
 };
 
-subtest 'page' => sub {
-    ok !exists fresh->fancy_options->{page}, 'no page by default';
+subtest 'wall' => sub {
+    ok !exists fresh->fancy_options->{wall}, 'no wall by default';
     my $f = fresh;
-    $f->page('TRUE');
-    is $f->fancy_options->{page}, 'TRUE', 'page is passed';
+    $f->wall('TRUE');
+    is $f->fancy_options->{wall}, 'TRUE', 'wall is passed';
 };
 
 subtest 'theme' => sub {

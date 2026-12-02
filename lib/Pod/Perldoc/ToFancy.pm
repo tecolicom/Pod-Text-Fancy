@@ -23,7 +23,7 @@ sub quotes   { shift->_perldoc_elem('quotes'  , @_) }
 sub sentence { shift->_perldoc_elem('sentence', @_) }
 sub theme    { shift->_perldoc_elem('_theme'  , @_) }
 sub base     { shift->_perldoc_elem('_base'   , @_) }
-sub page     { shift->_perldoc_elem('_page'   , @_) }
+sub wall     { shift->_perldoc_elem('_wall'   , @_) }
 
 # -w colormap:label=spec, repeatable.
 sub colormap {
@@ -67,7 +67,7 @@ sub fancy_options {
     $opt{width} = $self->width;
     $opt{theme} = $self->_theme_to_use;
     $opt{base} = $self->{_base} if defined $self->{_base};
-    $opt{page} = $self->{_page} if defined $self->{_page};
+    $opt{wall} = $self->{_wall} if defined $self->{_wall};
     $opt{colormap} = { %{ $self->{_colormap} // {} } };
     return \%opt;
 }
@@ -175,7 +175,7 @@ C<MORE> unless it is already defined.
 
 C<-w> accepts the options of L<Pod::Text> (C<alt>, C<indent>, C<loose>,
 C<quotes>, C<sentence>, C<width>) and of L<Pod::Text::Fancy>
-(C<theme>, C<base>, C<page>, C<colormap>).  C<colormap> takes
+(C<theme>, C<base>, C<wall>, C<colormap>).  C<colormap> takes
 C<I<label>=I<spec>> and can be repeated.
 
 =head1 SEE ALSO
