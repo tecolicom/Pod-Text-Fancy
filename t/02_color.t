@@ -127,6 +127,18 @@ subtest 'nested across wrap' => sub {
     is plain($color), $plain, 'same text as undecorated output';
 };
 
+subtest 'no decorated space at the end of line' => sub {
+    my $doc = "=pod\n\naaa L<bbb ccc ddd eee fff ggg> B<hhh iii jjj kkk> C<lll mmm nnn ooo> ppp.\n\n=cut\n";
+    for my $w (12 .. 40) {
+        my $p = Pod::Text::Fancy->new(width => $w);
+        my $out = '';
+        $p->output_string(\$out);
+        $p->parse_string_document($doc);
+        my @bad = grep { plain($_) =~ /[ \t]\z/ } split /\n/, $out;
+        is_deeply \@bad, [], "width $w" or last;
+    }
+};
+
 subtest 'quotes' => sub {
     my $doc = "=pod\n\nC<foo>\n\n=cut\n";
     my $run = sub {

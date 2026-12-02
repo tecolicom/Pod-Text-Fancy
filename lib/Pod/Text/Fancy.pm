@@ -273,7 +273,8 @@ sub wrap {
     # line does not break there.
     local $Text::ANSI::Fold::nonspace_re = $word_char;
     my @lines = $fold->configure(width => $width)->text($_)->chops;
-    s/[ \t]+$// for @lines;
+    # Spaces can be followed by escape sequences to close decoration.
+    s/[ \t]+(?=(?:$esc|[ \t])*$)//g for @lines;
     my $output = join '', map { $spaces . $_ . "\n" } @lines;
     $output = $spaces unless @lines;
     $output =~ s/\s+$/\n\n/;
