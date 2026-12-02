@@ -150,6 +150,25 @@ subtest 'blank lines in verbatim' => sub {
     is plain($lines[7]), '    text', 'next paragraph';
 };
 
+subtest 'page background' => sub {
+    my $file = 't/data/ja.pod';
+    for my $theme (qw(light dark)) {
+        my $off = render('Pod::Text::Fancy', { width => 40, theme => $theme }, $file);
+        my $on = render('Pod::Text::Fancy', { width => 40, theme => $theme, page => 1 }, $file);
+        unlike $off, qr/^\e\[48;/m, "$theme: not painted by default";
+        is plain($on), plain($off), "$theme: same text";
+        my @bad = grep { !/^\e\[48;[\d;]+m.*\e\[K\e\[m\z/ } split /\n/, $on;
+        is_deeply \@bad, [], "$theme: every line is painted to the right edge";
+        my ($bg) = $on =~ /^(\e\[48;[\d;]+m)/;
+        unlike $on, qr/\e\[m(?!\Q$bg\E|$)/m, "$theme: background continues after decoration";
+        my ($v) = grep /整形済みの段落/, split /\n/, $on;
+        like $v, qr/^\Q$bg\E {4}(\e\[48;[\d;]+m)\e\[K.*落\e\[K\e\[m\z/, "$theme: verbatim keeps its own background";
+    }
+    my $map = render('Pod::Text::Fancy', { width => 40, colormap => { page => '/L24' } }, $file);
+    like $map, qr/^\e\[48;5;255m/, 'page in colormap works alone';
+    unlike render('Pod::Text::Fancy', { width => 40, theme => 'none', page => 1 }, $file), qr/\e/, 'not with theme none';
+};
+
 subtest 'item colored tag' => sub {
     my $out;
     my @w = warnings_of(sub {
