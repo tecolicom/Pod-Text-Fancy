@@ -346,7 +346,7 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     perldoc -o fancy -w base:RebeccaPurple Some::Module
     perldoc -o fancy -w base:RebeccaPurple -w wall Some::Module
     perldoc -o fancy -w theme:dark -w base:RebeccaPurple Some::Module
-    perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
+    perldoc -o fancy -w 'colormap:head1=${base}DU' Some::Module
 
     use Pod::Text::Fancy;
     my $parser = Pod::Text::Fancy->new(width => 80, theme => 'dark');
@@ -356,6 +356,12 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
 
 B<Pod::Text::Fancy> is a subclass of L<Pod::Text> for reading POD
 written in Japanese and other languages with wide characters.
+
+=begin html
+
+<p><img width="1000" src="https://raw.githubusercontent.com/tecolicom/Pod-Text-Fancy/main/images/perldoc.png"></p>
+
+=end html
 
 It differs from Pod::Text in the following.
 
@@ -523,7 +529,8 @@ On the command line, quote them from the shell:
 
 =item B<color_spec>(I<label>)
 
-Returns the color spec of I<label>, with C<${base}> expanded.
+Returns the color spec of I<label>, with C<${base}> and C<${tint}>
+expanded.
 
 =item B<runin>
 
