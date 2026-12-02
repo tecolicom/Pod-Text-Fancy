@@ -305,9 +305,9 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy" perldoc Some::Module
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
-    perldoc -o fancy -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w wall Some::Module
+    perldoc -o fancy -w base:RebeccaPurple Some::Module
+    perldoc -o fancy -w base:RebeccaPurple -w wall Some::Module
+    perldoc -o fancy -w theme:dark -w base:RebeccaPurple Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -375,9 +375,9 @@ Base color.  Headings are in this color, and C<CE<lt>E<gt>> text and
 verbatim paragraphs have a background of its tint.  Default is
 C<RoyalBlue> in themes C<light> and C<dark>, and none in theme C<quiet>.
 
-A color name, such as C<Coral>, is adjusted to the brightness for the
+A color name, such as C<RebeccaPurple>, is adjusted to the brightness for the
 theme (C<=y50> for quiet, C<=y45> for light and C<=y65> for dark).
-Anything else, such as C<< <Coral>=y40 >>, is used as is in
+Anything else, such as C<< <RebeccaPurple>=y40 >>, is used as is in
 L<Term::ANSIColor::Concise> notation.  An invalid color is an error.
 
 =item B<wall> => I<bool>

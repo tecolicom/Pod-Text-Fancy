@@ -10,9 +10,9 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
     PERLDOC="-o fancy" perldoc Some::Module
     PERLDOC="-o fancy -w theme:none" perldoc Some::Module
     PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
-    perldoc -o fancy -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w base:Coral Some::Module
-    perldoc -o fancy -w theme:light -w wall Some::Module
+    perldoc -o fancy -w base:RebeccaPurple Some::Module
+    perldoc -o fancy -w base:RebeccaPurple -w wall Some::Module
+    perldoc -o fancy -w theme:dark -w base:RebeccaPurple Some::Module
     perldoc -o fancy -w theme:light -w colormap:head1=RD Some::Module
 
     use Pod::Text::Fancy;
@@ -74,9 +74,9 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
     verbatim paragraphs have a background of its tint.  Default is
     `RoyalBlue` in themes `light` and `dark`, and none in theme `quiet`.
 
-    A color name, such as `Coral`, is adjusted to the brightness for the
+    A color name, such as `RebeccaPurple`, is adjusted to the brightness for the
     theme (`=y50` for quiet, `=y45` for light and `=y65` for dark).
-    Anything else, such as `<Coral>=y40`, is used as is in
+    Anything else, such as `<RebeccaPurple>=y40`, is used as is in
     [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise) notation.  An invalid color is an error.
 
 - **wall** => _bool_
