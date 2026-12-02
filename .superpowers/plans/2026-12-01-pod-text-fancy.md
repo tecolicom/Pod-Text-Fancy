@@ -1,5 +1,7 @@
 # Pod-Text-Fancy 実装計画
 
+> 2026-12-01 に書いた計画の記録。実装は済んでいて、その後に設計を変えたところがある。今の設計は設計メモの「今の設計」を見ること。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `perldoc -o fancy` で、ワイド文字を含む POD を表示幅で折り返し、mdee 風に装飾して表示する CPAN ディストリビューション Pod-Text-Fancy を、手元で（リリースせずに）作る。
