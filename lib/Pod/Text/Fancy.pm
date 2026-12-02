@@ -36,6 +36,7 @@ our %THEME = (
         code     => q(L00/${tint}),
         file     => q(I),
         verbatim => q(/${tint};E),
+        link     => q(U_${base}),
         wall     => q(/${base}*s50=l97),
         color256 => {
             tint      => q(${base}=s100=l93),
@@ -56,6 +57,7 @@ our %THEME = (
         code     => q(L25/${tint}),
         file     => q(I),
         verbatim => q(/${tint};E),
+        link     => q(U_${base}),
         wall     => q(/${base}*s25=l10),
         color256 => {
             tint     => q(L03),
@@ -87,6 +89,7 @@ our %THEME = (
             head3    => q(${base}I),
             head4    => q(${base}I),
             tint     => q(${base}*s50=l93),
+            link     => q(U_${base}),
             wall     => q(K/${base}*s50=l97),
             color256 => {
                 tint      => q(${base}=s100=l93),
@@ -407,7 +410,8 @@ error.
 =item B<base> => I<color>
 
 Base color.  Headings are in this color, and C<CE<lt>E<gt>> text and
-verbatim paragraphs have the same background of its tint.  Default is
+verbatim paragraphs have the same background of its tint.  Links have an
+underline of this color, if the terminal supports it.  Default is
 C<RoyalBlue> in themes C<light> and C<dark>, and none in theme C<quiet>.
 
 On a terminal without 24bit color, the tint is the palest of the 256
@@ -446,7 +450,7 @@ unknown label is an error.  Theme C<none> ignores the colormap.
     code       (1)     L00/${tint}          L25/${tint}
     file               I                    I
     verbatim   (2)     /${tint};E           /${tint};E
-    link       U
+    link       U       U_${base}            U_${base}
     wall       (3)     /${base}*s50=l97     /${base}*s25=l10
 
     ${tint}    L24     ${base}*s50=l93      ${base}*s25=l16
@@ -459,6 +463,7 @@ When B<base> is given, theme C<quiet> uses these instead:
     head2      ${base}D
     head3      ${base}I
     head4      ${base}I
+    link       U_${base}
     wall       K/${base}*s50=l97
     ${tint}    ${base}*s50=l93
 

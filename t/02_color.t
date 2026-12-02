@@ -16,7 +16,7 @@ $Term::ANSIColor::Concise::RGB24 = 1;
 sub balanced {
     my $line = shift;
     my $open = 0;
-    while ($line =~ /\e\[([\d;]*)m/g) {
+    while ($line =~ /\e\[([\d;:]*)m/g) {
         my $p = $1;
         $open = ($p eq '' || $p eq '0') ? 0 : 1;
     }
@@ -57,7 +57,9 @@ subtest 'link' => sub {
     my $quiet = $run->();
     like $quiet, qr/(?:\e\[[\d;]*m)+Foo::Bar\e\[(?:0)?m/, 'link is decorated by default';
     like plain($quiet), qr/site <https:\/\/x.org\/>/, 'url text is kept';
-    unlike $run->(theme => 'light'), qr/(?:\e\[[\d;]*m)+Foo/, 'link is not decorated with theme light';
+    like $run->(theme => 'light'), qr/\e\[4;58:2::[\d:]+mFoo::Bar\e\[m/, 'colored underline with theme light';
+    like $run->(base => 'Coral'), qr/\e\[4;58:2::[\d:]+mFoo::Bar\e\[m/, 'colored underline with base';
+    unlike $run->(theme => 'light', colormap => { link => '' }), qr/\e\[[\d;:]*mFoo/, 'not decorated by empty spec';
     like $run->(colormap => { link => 'R' }), qr/\e\[31mFoo::Bar/, 'colormap link';
     is plain($quiet), $run->(theme => 'none'), 'same text as theme none';
 };
@@ -81,7 +83,10 @@ subtest 'base color' => sub {
     is $spec->('head1', base => 'Coral'), '<Coral>=y50D', 'quiet uses base if given';
     is $spec->('head3', base => 'Coral'), '<Coral>=y50I', 'head3 is still italic';
     is $spec->('verbatim', base => 'Coral'), 'K/<Coral>=y50*s50=l93;E', 'quiet verbatim';
-    is $spec->('link', base => 'Coral'), 'U', 'quiet link is not changed';
+    is $spec->('link'), 'U', 'quiet link without base';
+    is $spec->('link', base => 'Coral'), 'U_<Coral>=y50', 'quiet link with base';
+    is $spec->('link', theme => 'light'), 'U_<RoyalBlue>=y45', 'light link';
+    is $spec->('link', theme => 'dark'), 'U_<RoyalBlue>=y65', 'dark link';
     is $spec->('wall', base => 'Coral'), '', 'base does not paint the wall';
     is $spec->('wall', base => 'Coral', wall => 1), 'K/<Coral>=y50*s50=l97', 'quiet wall with base';
     is $spec->('wall', wall => 1), 'K/<gray97>', 'quiet wall without base';
