@@ -49,10 +49,11 @@ It differs from Pod::Text in the following.
     The output is decorated by a theme.  The default theme `quiet` uses
     no color: `=head1`, `=head2` and `B<>` text are bold,
     `=head3`, `=head4` and `I<>` text are italic,
-    `C<>` text is on light gray, and links are underlined.
+    `C<>` text and verbatim paragraphs are on light gray, and links
+    are underlined.
     Themes `light` and `dark`, for light and dark terminals, color
-    headings with shades of a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and give
-    `C<>` text and verbatim paragraphs a gray background.
+    headings with shades of a base color, like [App::mdee](https://metacpan.org/pod/App%3A%3Amdee), and use a gray
+    background that suits the terminal.
     Theme `none` does not decorate, and the output looks the same as that
     of Pod::Text except for the above.
 
@@ -96,7 +97,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         italic     I       I                    I
         code       K/L23   L00/L23              L25/L05
         file               I                    I
-        verbatim           /L24;E               /L03;E
+        verbatim   K/L24;E /L24;E               /L03;E
         link       U
 
     `link` is the text of `L<>`.

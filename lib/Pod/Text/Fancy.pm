@@ -53,6 +53,7 @@ our %THEME = (
         bold     => q(D),
         italic   => q(I),
         code     => q(K/L23),
+        verbatim => q(K/L24;E),
         link     => q(U),
     },
 );
@@ -308,10 +309,11 @@ The tag of C<=item> is measured by display width.
 The output is decorated by a theme.  The default theme C<quiet> uses
 no color: C<=head1>, C<=head2> and C<BE<lt>E<gt>> text are bold,
 C<=head3>, C<=head4> and C<IE<lt>E<gt>> text are italic,
-C<CE<lt>E<gt>> text is on light gray, and links are underlined.
+C<CE<lt>E<gt>> text and verbatim paragraphs are on light gray, and links
+are underlined.
 Themes C<light> and C<dark>, for light and dark terminals, color
-headings with shades of a base color, like L<App::mdee>, and give
-C<CE<lt>E<gt>> text and verbatim paragraphs a gray background.
+headings with shades of a base color, like L<App::mdee>, and use a gray
+background that suits the terminal.
 Theme C<none> does not decorate, and the output looks the same as that
 of Pod::Text except for the above.
 
@@ -359,7 +361,7 @@ ignores the colormap.
     italic     I       I                    I
     code       K/L23   L00/L23              L25/L05
     file               I                    I
-    verbatim           /L24;E               /L03;E
+    verbatim   K/L24;E /L24;E               /L03;E
     link       U
 
 C<link> is the text of C<LE<lt>E<gt>>.
