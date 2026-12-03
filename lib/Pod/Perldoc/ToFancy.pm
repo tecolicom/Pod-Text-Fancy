@@ -2,7 +2,7 @@ package Pod::Perldoc::ToFancy;
 use v5.14;
 use warnings;
 
-our $VERSION = "0.01";
+our $VERSION = "0.02";
 
 # Modeled after Pod::Perldoc::ToTerm (Pod-Perldoc 3.28).
 

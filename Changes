@@ -2,6 +2,18 @@ Revision history for Perl extension Pod-Text-Fancy
 
 {{$NEXT}}
 
+0.02 2026-12-03T08:40:03Z
+
+    - Line breaks in the source of Korean text are turned into spaces.
+      They were removed as in Japanese, and the words before and after
+      them were joined.
+    - Line breaks in the source after wide punctuation such as 。 are
+      removed, even when the next line starts with a Latin letter.
+    - Require Text::ANSI::Fold 2.42, and leave word boundaries to it.
+      Korean words are not divided, and variation selectors are not
+      separated from the character before them.
+    - Document less for the multi-column view with nup.
+
 0.01 2026-12-02T15:02:15Z
 
     - First release.

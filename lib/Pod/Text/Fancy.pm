@@ -2,7 +2,7 @@ package Pod::Text::Fancy;
 use v5.14;
 use warnings;
 
-our $VERSION = "0.01";
+our $VERSION = "0.02";
 
 use parent 'Pod::Text';
 
