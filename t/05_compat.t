@@ -124,6 +124,7 @@ subtest 'line breaks after wide punctuation are removed' => sub {
         "太字です。\nB<Perl> は言語です。"       => '太字です。Perl は言語です。',
         "Perl\nです。"                           => 'Perl です。',
         "文章\nPerl"                             => '文章 Perl',
+        "文章。\n한글は文字です。"               => '文章。한글は文字です。',
         "文章。"                                 => '文章。',
     );
     for my $theme (qw(none quiet)) {

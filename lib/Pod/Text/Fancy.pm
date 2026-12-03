@@ -381,8 +381,8 @@ the margin of manuscript paper.
 
 Line breaks in the source between two wide characters, and after wide
 punctuation such as C<。>, are removed, instead of being turned into a
-space.  Those next to Hangul are turned into a space, because Korean
-words are separated by spaces.
+space.  Other line breaks next to Hangul are turned into a space, because
+Korean words are separated by spaces.
 
 =item Width of item tags
 
