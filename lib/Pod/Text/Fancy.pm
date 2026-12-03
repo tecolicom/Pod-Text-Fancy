@@ -243,18 +243,33 @@ sub output {
 
 sub runin { 4 }
 
-# Wide characters written without spaces between words: not Hangul
-my $wide = qr/(?!\p{sc=Hangul})[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
+# Wide characters written without spaces between words
+sub InConcatScript {
+    return <<"END";
++utf8::East_Asian_Width=Wide
++utf8::East_Asian_Width=Fullwidth
+-utf8::Script=Hangul
+END
+}
+
+sub InFullwidthPunctuation {
+    return <<"END";
++utf8::East_Asian_Width=Wide
++utf8::East_Asian_Width=Fullwidth
+&utf8::Punctuation
+END
+}
+
 my $esc = qr/\e\[[\d;:]*[mK]/;
 
-# Remove line breaks in the source between wide characters, and after
-# wide punctuation, before Pod::Text turns them into spaces.  Escape
-# sequences of decoration may sit next to the line break.
+# Remove line breaks in the source in the same way as ansifold --refill,
+# before Pod::Text turns them into spaces.  Escape sequences of
+# decoration may sit next to the line break.
 sub reformat {
     my $self = shift;
     local $_ = shift;
-    s/$wide(?:$esc)*\K[ \t]*\n[ \t]*(?=(?:$esc)*$wide)//g;
-    s/$wide(?<=\p{Punctuation})(?:$esc)*\K[ \t]*\n[ \t]*(?=(?:$esc)*[^\s\e])//g;
+    s/\p{InFullwidthPunctuation}$esc*\K\h*\n\h*//g;
+    s/\p{InConcatScript}$esc*\K\h*\n\h*(?=$esc*\p{InConcatScript})//g;
     return $self->SUPER::reformat($_);
 }
 
