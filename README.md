@@ -44,7 +44,8 @@ It differs from Pod::Text in the following.
 - Line breaks between wide characters
 
     Line breaks in the source between two wide characters are removed,
-    instead of being turned into a space.
+    instead of being turned into a space.  Those next to Hangul are turned
+    into a space, because Korean words are separated by spaces.
 
 - Width of item tags
 

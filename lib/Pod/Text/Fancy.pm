@@ -243,7 +243,8 @@ sub output {
 
 sub runin { 4 }
 
-my $wide = qr/[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
+# Wide characters written without spaces between words: not Hangul
+my $wide = qr/(?!\p{sc=Hangul})[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
 my $esc = qr/\e\[[\d;:]*[mK]/;
 
 # Remove line breaks in the source between wide characters before
@@ -378,7 +379,8 @@ the margin of manuscript paper.
 =item Line breaks between wide characters
 
 Line breaks in the source between two wide characters are removed,
-instead of being turned into a space.
+instead of being turned into a space.  Those next to Hangul are turned
+into a space, because Korean words are separated by spaces.
 
 =item Width of item tags
 

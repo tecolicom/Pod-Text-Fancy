@@ -93,6 +93,28 @@ subtest 'words in non-Latin scripts are not split' => sub {
     }
 };
 
+# Korean is written in wide characters, but words are separated by spaces:
+# a line break in the source is a space, as in Latin scripts.
+subtest 'line breaks in Korean text are spaces' => sub {
+    my $pod = "=encoding utf8\n\n=pod\n\n"
+        . "Perl은 가끔 다른 이름으로 불리기도 합니다만\n"
+        . "다른 널리 알려진 것들 중에서 B<이것은>\n"
+        . "B<끼워> 맞춘 것이며 첫 글자를\n"
+        . "가져와서 이름을 붙인 것은 아닙니다.\n\n=cut\n";
+    (my $source = $pod) =~ s/^=.*\n//mg;
+    $source =~ s/B<(.*?)>/$1/g;
+    for my $theme (qw(none quiet)) {
+        for my $w (20 .. 80) {
+            my $out = render_string('Pod::Text::Fancy', { width => $w, theme => $theme }, $pod);
+            $out =~ s/\e\[[\d;:]*[mK]//g;
+            is_deeply [ split ' ', $out ], [ split ' ', $source ], "theme $theme, width $w" or last;
+        }
+    }
+    my $ja = "=encoding utf8\n\n=pod\n\n日本語の文章の\n途中の改行\n\n=cut\n";
+    like render_string('Pod::Text::Fancy', { width => 60, theme => 'none' }, $ja),
+        qr/日本語の文章の途中の改行/, 'line breaks in Japanese text are removed';
+};
+
 # Pod::Text turns white space in S<> into no-break space.
 subtest 'no break at non-breaking space' => sub {
     my $pod = "=encoding utf8\n\n=pod\n\n"
