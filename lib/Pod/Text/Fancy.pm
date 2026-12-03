@@ -245,7 +245,6 @@ sub runin { 4 }
 
 my $wide = qr/[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
 my $esc = qr/\e\[[\d;:]*[mK]/;
-my $word_char = qr/[^ \t\n\r\f\p{Cntrl}\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
 
 # Remove line breaks in the source between wide characters before
 # Pod::Text turns them into spaces.  Escape sequences of decoration may
@@ -273,13 +272,6 @@ sub wrap {
         runin     => runin(),
         runout    => runin(),
     );
-    # Text::ANSI::Fold (2.41) takes only ASCII and Latin characters as
-    # those of a word with boundary => 'space', and splits words in other
-    # scripts such as Cyrillic and Greek.  Take any character other than
-    # white space, control and wide characters instead.  No-break space
-    # (from S<> and C<>) is not taken as white space here, so that the
-    # line does not break there.
-    local $Text::ANSI::Fold::nonspace_re = $word_char;
     my @lines = $fold->configure(width => $width)->text($_)->chops;
     # Spaces can be followed by escape sequences to close decoration.
     s/[ \t]+(?=(?:$esc|[ \t])*$)//g for @lines;
@@ -582,12 +574,6 @@ much.
 All text is folded by L<Text::ANSI::Fold>, and Japanese line breaking
 rules also apply to ASCII punctuation, so C<%hash> or C<:name> may be
 split, and a line may exceed the width, which Pod::Text does not do.
-
-Text::ANSI::Fold 2.41 takes only ASCII and Latin characters as word
-characters, and a no-break space as a white space.  This module
-overrides it while folding, so that words in other scripts such as
-Cyrillic and Greek are not split, and a line does not break at a
-no-break space from C<SE<lt>E<gt>>.
 
 Verbatim paragraphs are not folded, as in Pod::Text.
 
