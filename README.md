@@ -6,14 +6,10 @@ Pod::Text::Fancy - Format POD for the terminal, with Japanese line breaking and 
 # SYNOPSIS
 
     perldoc -o fancy Some::Module
-
-    PERLDOC="-o fancy" perldoc Some::Module
-    PERLDOC="-o fancy -w theme:none" perldoc Some::Module
-    PERLDOC="-o fancy -w theme:dark" perldoc Some::Module
     perldoc -o fancy -w base:RebeccaPurple Some::Module
-    perldoc -o fancy -w base:RebeccaPurple -w wall Some::Module
-    perldoc -o fancy -w theme:dark -w base:RebeccaPurple Some::Module
-    perldoc -o fancy -w 'colormap:head1=${base}DU' Some::Module
+
+    # in multiple columns
+    MANWIDTH=80 MANPAGER=nup PERLDOC=-ofancy perldoc perljp
 
     use Pod::Text::Fancy;
     my $parser = Pod::Text::Fancy->new(width => 80, theme => 'dark');
@@ -70,16 +66,18 @@ It differs from Pod::Text in the following.
 # MULTI-COLUMN VIEW
 
 Use [nup](https://metacpan.org/pod/App%3A%3Anup) as the pager to read a long document in multiple
-columns on a wide terminal:
+columns on a wide terminal.  These settings give a display like the
+screenshot above:
 
+    export PERLDOC='-o fancy -w base:RebeccaPurple'
     export MANWIDTH=80
     export MANPAGER='nup -AL --runlen=0'
-    perldoc -o fancy Some::Module
+    perldoc perljp
 
-These variables are used by [man(1)](http://man.he.net/man1/man) too.  Option **-L** puts all the
-pages in one row, which is scrolled sideways, and **-A** disables pages
-when the terminal has room for only one column.  **--runlen=0** is given
-because lines are already folded by this module.
+`MANWIDTH` and `MANPAGER` are used by [man(1)](http://man.he.net/man1/man) too.  Option **-L**
+puts all the pages in one row, which is scrolled sideways, and **-A**
+disables pages when the terminal has room for only one column.
+**--runlen=0** is given because lines are already folded by this module.
 
 `MANWIDTH` is necessary, because the default is the width of the whole
 terminal, not of a column.  A line may exceed it by up to 4 columns.  If
@@ -91,11 +89,6 @@ installs **nup** together with a version of **less** customized for it,
 which keeps the columns aligned with the edge of the screen when
 scrolled sideways, and shows the whole page that has a match when
 searched.  See ["LESS INTEGRATION" in App::nup](https://metacpan.org/pod/App%3A%3Anup#LESS-INTEGRATION).
-
-When perldoc is run by **nup**, its output is not a terminal, so give
-`-w theme` to decorate it:
-
-    nup -L perldoc -o fancy -w theme:quiet Some::Module
 
 # OPTIONS
 
