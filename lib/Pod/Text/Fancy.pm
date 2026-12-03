@@ -247,13 +247,14 @@ sub runin { 4 }
 my $wide = qr/(?!\p{sc=Hangul})[\p{East_Asian_Width=Wide}\p{East_Asian_Width=Fullwidth}]/;
 my $esc = qr/\e\[[\d;:]*[mK]/;
 
-# Remove line breaks in the source between wide characters before
-# Pod::Text turns them into spaces.  Escape sequences of decoration may
-# sit between the line break and the wide characters.
+# Remove line breaks in the source between wide characters, and after
+# wide punctuation, before Pod::Text turns them into spaces.  Escape
+# sequences of decoration may sit next to the line break.
 sub reformat {
     my $self = shift;
     local $_ = shift;
     s/$wide(?:$esc)*\K[ \t]*\n[ \t]*(?=(?:$esc)*$wide)//g;
+    s/$wide(?<=\p{Punctuation})(?:$esc)*\K[ \t]*\n[ \t]*(?=(?:$esc)*[^\s\e])//g;
     return $self->SUPER::reformat($_);
 }
 
@@ -378,9 +379,10 @@ the margin of manuscript paper.
 
 =item Line breaks between wide characters
 
-Line breaks in the source between two wide characters are removed,
-instead of being turned into a space.  Those next to Hangul are turned
-into a space, because Korean words are separated by spaces.
+Line breaks in the source between two wide characters, and after wide
+punctuation such as C<。>, are removed, instead of being turned into a
+space.  Those next to Hangul are turned into a space, because Korean
+words are separated by spaces.
 
 =item Width of item tags
 

@@ -115,6 +115,27 @@ subtest 'line breaks in Korean text are spaces' => sub {
         qr/日本語の文章の途中の改行/, 'line breaks in Japanese text are removed';
 };
 
+# No space is necessary after Japanese punctuation, whatever comes next.
+subtest 'line breaks after wide punctuation are removed' => sub {
+    my %text = (
+        "これは文章です。\nPerl は言語です。"    => 'これは文章です。Perl は言語です。',
+        "これは「引用」\nPerl は言語です。"      => 'これは「引用」Perl は言語です。',
+        "B<太字です。>\nPerl は言語です。"       => '太字です。Perl は言語です。',
+        "太字です。\nB<Perl> は言語です。"       => '太字です。Perl は言語です。',
+        "Perl\nです。"                           => 'Perl です。',
+        "文章\nPerl"                             => '文章 Perl',
+        "文章。"                                 => '文章。',
+    );
+    for my $theme (qw(none quiet)) {
+        for my $in (sort keys %text) {
+            my $out = render_string('Pod::Text::Fancy', { width => 70, theme => $theme },
+                                    "=encoding utf8\n\n=pod\n\n$in\n\nnext\n\n=cut\n");
+            $out =~ s/\e\[[\d;:]*[mK]//g;
+            is $out, "    $text{$in}\n\n    next\n\n", "$theme: $text{$in}";
+        }
+    }
+};
+
 # Pod::Text turns white space in S<> into no-break space.
 subtest 'no break at non-breaking space' => sub {
     my $pod = "=encoding utf8\n\n=pod\n\n"
