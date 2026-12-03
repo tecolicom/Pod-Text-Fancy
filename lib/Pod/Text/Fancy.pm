@@ -427,6 +427,13 @@ C<MANWIDTH> is necessary, because the default is the width of the whole
 terminal, not of a column.  A line may exceed it by up to 4 columns.  If
 some lines are folded again in a column, use a smaller value such as 78.
 
+The keys to move by columns, which B<-L> sets up, need L<less(1)> 661 or
+later.  On macOS and Linux, C<brew install tecolicom/tap/app-nup>
+installs B<nup> together with a version of B<less> customized for it,
+which keeps the columns aligned with the edge of the screen when
+scrolled sideways, and shows the whole page that has a match when
+searched.  See L<App::nup/LESS INTEGRATION>.
+
 When perldoc is run by B<nup>, its output is not a terminal, so give
 C<-w theme> to decorate it:
 

@@ -83,6 +83,13 @@ because lines are already folded by this module.
 terminal, not of a column.  A line may exceed it by up to 4 columns.  If
 some lines are folded again in a column, use a smaller value such as 78.
 
+The keys to move by columns, which **-L** sets up, need [less(1)](http://man.he.net/man1/less) 661 or
+later.  On macOS and Linux, `brew install tecolicom/tap/app-nup`
+installs **nup** together with a version of **less** customized for it,
+which keeps the columns aligned with the edge of the screen when
+scrolled sideways, and shows the whole page that has a match when
+searched.  See ["LESS INTEGRATION" in App::nup](https://metacpan.org/pod/App%3A%3Anup#LESS-INTEGRATION).
+
 When perldoc is run by **nup**, its output is not a terminal, so give
 `-w theme` to decorate it:
 
