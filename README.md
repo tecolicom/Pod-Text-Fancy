@@ -147,7 +147,7 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
         link       U       U_${base}            U_${base}
         wall       (3)     /${base}*s50=l97     /${base}*s25=l10
 
-        ${tint}    L24     ${base}*s50=l93      ${base}*s25=l16
+        ${tint}    L24     ${base}*s50=l93      ${base}*s25=l19
 
         (1) K/${tint}  (2) K/${tint};E  (3) K/<gray97>
 

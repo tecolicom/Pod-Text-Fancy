@@ -54,14 +54,14 @@ our %THEME = (
         head4    => q(${base}I),
         bold     => q(D),
         italic   => q(I),
-        tint     => q(${base}*s25=l16),
+        tint     => q(${base}*s25=l19),
         code     => q(L25/${tint}),
         file     => q(I),
         verbatim => q(/${tint};E),
         link     => q(U_${base}),
         wall     => q(/${base}*s25=l10),
         color256 => {
-            tint     => q(L03),
+            tint     => q(L04),
             wall     => q(/L00),
         },
     },
@@ -502,7 +502,7 @@ These are the specs of the themes:
     link       U       U_${base}            U_${base}
     wall       (3)     /${base}*s50=l97     /${base}*s25=l10
 
-    ${tint}    L24     ${base}*s50=l93      ${base}*s25=l16
+    ${tint}    L24     ${base}*s50=l93      ${base}*s25=l19
 
     (1) K/${tint}  (2) K/${tint};E  (3) K/<gray97>
 

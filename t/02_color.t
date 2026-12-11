@@ -34,7 +34,7 @@ subtest 'theme' => sub {
         unlike $p->color_spec("head$_"), qr{/|E}, "$theme head$_ has no background" for 1 .. 4;
     }
     is +Pod::Text::Fancy->new(theme => 'light')->color_spec('code'), 'L00/<RoyalBlue>=y45*s50=l93', 'light code';
-    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/<RoyalBlue>=y65*s25=l16;E', 'dark verbatim';
+    is +Pod::Text::Fancy->new(theme => 'dark')->color_spec('verbatim'), '/<RoyalBlue>=y65*s25=l19;E', 'dark verbatim';
 };
 
 subtest 'quiet theme' => sub {
@@ -252,7 +252,7 @@ subtest '256 colors' => sub {
     }
     is $bg->('verbatim'), 255, 'quiet without base';
     is $bg->('wall', wall => 1), 231, 'quiet wall without base';
-    is $bg->('verbatim', theme => 'dark', base => $_), 234, "dark $_: dark gray, not black" for qw(Coral SeaGreen gray50);
+    is $bg->('verbatim', theme => 'dark', base => $_), 235, "dark $_: gray visible on a dark terminal" for qw(Coral SeaGreen gray50);
     is $bg->('wall', theme => 'dark', wall => 1), 16, 'dark wall is black';
 };
 

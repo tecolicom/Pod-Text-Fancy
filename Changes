@@ -2,6 +2,9 @@ Revision history for Perl extension Pod-Text-Fancy
 
 {{$NEXT}}
 
+    - Brighten the background of code in theme dark, which was hard
+      to tell from the background of the terminal.
+
 0.02 2026-12-03T08:40:03Z
 
     - Line breaks in the source of Korean text are turned into spaces.
