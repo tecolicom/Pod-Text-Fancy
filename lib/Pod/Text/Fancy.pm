@@ -10,7 +10,7 @@ use Carp;
 use List::Util qw(max min);
 use Text::ANSI::Fold qw(:constants);
 use Text::VisualWidth::PP ();
-use Term::ANSIColor::Concise qw(ansi_color ansi_color_24 ansi_code);
+use Term::ANSIColor::Concise qw(ansi_color ansi_color_24 ansi_code color_object);
 
 # quotes: keep the quotes around C<> text.  An empty or missing spec
 # means not decorated.
@@ -146,18 +146,11 @@ sub new {
 
 # Mode of the background of the terminal, by TERM_BGCOLOR: dark when
 # its luminance is less than 50; light otherwise, and when it is not set
-# or not understood.  Same as Text::ANSI::Highlight::background_mode.
-# The forms are #RRGGBB, #RGB, RGB of the 216 colors (0 to 5), and R,G,B.
+# or not a full color of Term::ANSIColor::Concise.
 sub background_mode {
-    my $bg = $ENV{TERM_BGCOLOR} // q();
-    my @rgb =
-        $bg =~ /\A#?([\da-f]{2})([\da-f]{2})([\da-f]{2})\z/i ? map { hex } $1, $2, $3
-      : $bg =~ /\A#([\da-f])([\da-f])([\da-f])\z/i         ? map { 0x11 * hex } $1, $2, $3
-      : $bg =~ /\A([0-5])([0-5])([0-5])\z/                 ? map { 0x33 * $_ } $1, $2, $3
-      : $bg =~ /\A(\d+),(\d+),(\d+)\z/                     ? ($1, $2, $3)
-      : return q(light);
-    use integer;
-    ($rgb[0] * 30 + $rgb[1] * 59 + $rgb[2] * 11) / 255 < 50 ? q(dark) : q(light);
+    my $bg = $ENV{TERM_BGCOLOR} // return q(light);
+    my $color = eval { color_object($bg) } or return q(light);
+    $color->luminance < 50 ? q(dark) : q(light);
 }
 
 sub _is_gray {
@@ -485,9 +478,11 @@ error.
 
 Colors for a light or a dark terminal.  By default, it is C<dark> when
 the luminance of C<TERM_BGCOLOR> is less than 50, and C<light>
-otherwise, or when C<TERM_BGCOLOR> is not set.  C<TERM_BGCOLOR> is
-given as C<#RRGGBB>, C<#RGB>, C<RGB> of the 216 colors (each 0 to 5) or
-C<R,G,B>, and can be set by L<Getopt::EX::termcolor>:
+otherwise, or when C<TERM_BGCOLOR> is not set or not understood.
+C<TERM_BGCOLOR> is a full color of L<Term::ANSIColor::Concise>, such as
+C<#RRGGBB>, C<#RGB> or C<rgb(R,G,B)>, and the luminance is that of
+L<Term::ANSIColor::Concise::Color>.  It can be set by
+L<Getopt::EX::termcolor>:
 
     export TERM_BGCOLOR=`perl -MGetopt::EX::termcolor=bgcolor -e bgcolor`
 

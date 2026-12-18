@@ -60,8 +60,12 @@ subtest 'mode' => sub {
 };
 
 subtest 'background_mode' => sub {
-    my %want = ('#000000' => 'dark', '#FFFFFF' => 'light', '#333' => 'dark', '000' => 'dark',
-                '555' => 'light', '0,0,0' => 'dark', '' => 'light', 'black' => 'light', '#12345' => 'light');
+    # Full colors of Term::ANSIColor::Concise, judged by the L of Lab.
+    # The 216 colors and R,G,B without parentheses are not read.
+    my %want = ('#000000' => 'dark', '#FFFFFF' => 'light', '#333' => 'dark', '000000' => 'dark',
+                'rgb(0,0,0)' => 'dark', '<black>' => 'dark', '#777777' => 'light',
+                '000' => 'light', '555' => 'light', '0,0,0' => 'light',
+                '' => 'light', 'black' => 'light', '#12345' => 'light');
     my @w = warnings_of(sub {
         for my $bg (sort keys %want) {
             local $ENV{TERM_BGCOLOR} = $bg;

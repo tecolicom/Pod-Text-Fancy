@@ -106,9 +106,11 @@ With [perldoc](https://metacpan.org/pod/perldoc), give them by the **-w** option
 
     Colors for a light or a dark terminal.  By default, it is `dark` when
     the luminance of `TERM_BGCOLOR` is less than 50, and `light`
-    otherwise, or when `TERM_BGCOLOR` is not set.  `TERM_BGCOLOR` is
-    given as `#RRGGBB`, `#RGB`, `RGB` of the 216 colors (each 0 to 5) or
-    `R,G,B`, and can be set by [Getopt::EX::termcolor](https://metacpan.org/pod/Getopt%3A%3AEX%3A%3Atermcolor):
+    otherwise, or when `TERM_BGCOLOR` is not set or not understood.
+    `TERM_BGCOLOR` is a full color of [Term::ANSIColor::Concise](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise), such as
+    `#RRGGBB`, `#RGB` or `rgb(R,G,B)`, and the luminance is that of
+    [Term::ANSIColor::Concise::Color](https://metacpan.org/pod/Term%3A%3AANSIColor%3A%3AConcise%3A%3AColor).  It can be set by
+    [Getopt::EX::termcolor](https://metacpan.org/pod/Getopt%3A%3AEX%3A%3Atermcolor):
 
         export TERM_BGCOLOR=`perl -MGetopt::EX::termcolor=bgcolor -e bgcolor`
 
