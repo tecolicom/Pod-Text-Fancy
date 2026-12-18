@@ -127,8 +127,10 @@ sub new {
     if (defined $fancy{base}) {
         $fancy{base} = "<$fancy{base}>" . ($theme->{adjust} // q())
             if $fancy{base} =~ /\A[A-Za-z]\w*\z/;
-        # It has to take modifiers to make a tint.
-        eval { ansi_color("$fancy{base}=l50", q(x)); 1 }
+        # It has to take modifiers to make a tint.  Not in void context,
+        # where ansi_color of Term::ANSIColor::Concise 3.07 dies on
+        # Perl 5.38.
+        eval { my $s = ansi_color("$fancy{base}=l50", q(x)); 1 }
             or croak "Invalid base color: $fancy{base}";
     } else {
         $fancy{base} = q();
