@@ -496,6 +496,8 @@ An unknown mode is an error.
 Base color.  Headings are in this color, and C<CE<lt>E<gt>> text and
 verbatim paragraphs have the same background of its tint.  Links have an
 underline of this color, if the terminal supports it.  Default is none.
+Without it, the background of C<CE<lt>E<gt>> text and verbatim
+paragraphs is light gray, or dark gray in mode C<dark>.
 
 On a terminal without 24bit color, the tint is the palest of the 256
 colors other than white, or dark gray in mode C<dark>.  24bit color is
@@ -596,9 +598,9 @@ Modifiers are applied from left to right.  So these specs are read as:
     ${base}D            bold, in the base color
     U_${base}           underline in the base color
     /${tint};E          on the tint, painted to the end of line
-    K/${base}*s50=l97   black, on the base color with a half of
-                        saturation and the lightness of 97, that is
-                        almost white with a slight hue of it
+    /${base}*s50=l97    on the base color with a half of saturation
+                        and the lightness of 97, that is almost
+                        white with a slight hue of it
 
 On the command line, quote them from the shell:
 

@@ -95,7 +95,7 @@ subtest 'link' => sub {
     my $quiet = $run->();
     like $quiet, qr/(?:\e\[[\d;]*m)+Foo::Bar\e\[(?:0)?m/, 'link is decorated by default';
     like plain($quiet), qr/site <https:\/\/x.org\/>/, 'url text is kept';
-    like $run->(mode => 'light', base => 'RoyalBlue'), qr/\e\[4;58:2::[\d:]+mFoo::Bar\e\[m/, 'colored underline with theme light';
+    like $run->(mode => 'light', base => 'RoyalBlue'), qr/\e\[4;58:2::[\d:]+mFoo::Bar\e\[m/, 'colored underline with mode light';
     like $run->(base => 'Coral'), qr/\e\[4;58:2::[\d:]+mFoo::Bar\e\[m/, 'colored underline with base';
     unlike $run->(mode => 'light', base => 'RoyalBlue', colormap => { link => '' }), qr/\e\[[\d;:]*mFoo/, 'not decorated by empty spec';
     like $run->(colormap => { link => 'R' }), qr/\e\[31mFoo::Bar/, 'colormap link';
